@@ -150,6 +150,169 @@
           </article>
         </div>
 
+        
+<!-- HALAMAN SURAT MASUK -->
+<div id="page-surat-masuk" class="page-section hidden">
+
+  <div class="welcome">
+    <div>
+      <h1>Arsip Surat Masuk</h1>
+      <p>Pengelolaan dan pencatatan surat masuk PAFI Grobogan.</p>
+    </div>
+    <button class="btn-primary" id="btnTambahSurat">
+      + Tambah Surat Masuk
+    </button>
+  </div>
+
+  <div class="stats-grid surat-stats">
+    <article class="stat-card">
+      <span class="stat-icon">✉</span>
+      <div>
+        <p>Total Surat Masuk</p>
+        <h2 id="jumlahSuratMasuk">0</h2>
+      </div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon">▤</span>
+      <div>
+        <p>Surat Tahun Ini</p>
+        <h2 id="jumlahSuratTahunIni">0</h2>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Daftar Arsip Surat Masuk</h2>
+        <p>Nomor agenda dibuat otomatis. Nomor surat mengikuti dokumen asli.</p>
+      </div>
+    </div>
+
+    <div class="filter-surat">
+      <input id="cariSuratMasuk"
+        type="search"
+        placeholder="Cari nomor surat, pengirim, atau perihal...">
+
+      <select id="filterTahunSurat">
+        <option value="">Semua Tahun</option>
+      </select>
+
+      <select id="filterBulanSurat">
+        <option value="">Semua Bulan</option>
+        <option value="1">Januari</option>
+        <option value="2">Februari</option>
+        <option value="3">Maret</option>
+        <option value="4">April</option>
+        <option value="5">Mei</option>
+        <option value="6">Juni</option>
+        <option value="7">Juli</option>
+        <option value="8">Agustus</option>
+        <option value="9">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+
+      <button class="btn-secondary" id="btnRefreshSurat">Muat Ulang</button>
+    </div>
+
+    <p id="statusSuratMasuk" class="message"></p>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor Agenda</th>
+            <th>Nomor Surat</th>
+            <th>Tanggal Diterima</th>
+            <th>Pengirim</th>
+            <th>Perihal</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelSuratMasuk">
+          <tr>
+            <td colspan="8" class="empty-cell">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+
+<!-- MODAL FORM SURAT MASUK -->
+<div id="modalSuratMasuk" class="modal-surat hidden">
+  <div class="modal-surat-card">
+    <div class="modal-surat-header">
+      <div>
+        <h2 id="judulFormSurat">Tambah Surat Masuk</h2>
+        <p>Lengkapi informasi sesuai surat asli.</p>
+      </div>
+      <button type="button" id="tutupModalSurat" class="modal-close">×</button>
+    </div>
+
+    <form id="formSuratMasuk">
+
+      <input type="hidden" id="idSuratEdit">
+
+      <div class="form-grid-surat">
+        <div>
+          <label>Nomor Surat Asli *</label>
+          <input id="smNomorSurat" required
+            placeholder="Masukkan nomor surat dari pengirim">
+        </div>
+
+        <div>
+          <label>Tanggal Surat *</label>
+          <input id="smTanggalSurat" type="date" required>
+        </div>
+
+        <div>
+          <label>Tanggal Diterima *</label>
+          <input id="smTanggalDiterima" type="date" required>
+        </div>
+
+        <div>
+          <label>Pengirim *</label>
+          <input id="smPengirim" required
+            placeholder="Nama instansi atau pengirim">
+        </div>
+
+        <div class="form-full">
+          <label>Perihal *</label>
+          <input id="smPerihal" required
+            placeholder="Perihal surat">
+        </div>
+
+        <div class="form-full">
+          <label>Keterangan</label>
+          <textarea id="smKeterangan" rows="3"
+            placeholder="Keterangan tambahan (opsional)"></textarea>
+        </div>
+
+        <div class="form-full">
+          <label>Dokumen Surat (PDF, maksimal 10 MB) *</label>
+          <input id="smFile" type="file" accept="application/pdf,.pdf">
+          <small id="smInfoFile">Pilih file PDF surat asli.</small>
+        </div>
+      </div>
+
+      <div class="modal-surat-actions">
+        <button type="button" class="btn-secondary" id="batalSurat">Batal</button>
+        <button type="submit" class="btn-primary" id="simpanSurat">
+          Simpan Surat
+        </button>
+      </div>
+
+      <p id="pesanFormSurat" class="message"></p>
+    </form>
+  </div>
+</div>
+
+
         <div id="page-generic" class="page-section hidden">
           <article class="panel">
             <div class="panel-heading">
