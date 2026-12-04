@@ -369,3 +369,243 @@ form button:hover,
   background: #e8f2fb;
   color: #1769aa;
 }
+
+
+/* ===================================
+   MODUL SURAT MASUK
+=================================== */
+
+.btn-primary,
+.btn-secondary {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  color: #fff;
+  background: #1769aa;
+}
+
+.btn-primary:hover {
+  background: #124c7c;
+}
+
+.btn-secondary {
+  color: #1769aa;
+  background: #e8f2fb;
+}
+
+.btn-primary:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.filter-surat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 12px;
+}
+
+.filter-surat input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filter-surat input,
+.filter-surat select,
+.form-grid-surat input,
+.form-grid-surat textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce7f0;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #24364a;
+  background: #fff;
+}
+
+.filter-surat select {
+  width: auto;
+  min-width: 125px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 850px;
+}
+
+.data-table th {
+  background: #e8f2fb;
+  color: #164b73;
+  text-align: left;
+  padding: 13px 10px;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5edf4;
+  vertical-align: middle;
+}
+
+.data-table tr:hover td {
+  background: #f7faff;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 30px !important;
+  color: #78899a;
+}
+
+.aksi-surat {
+  display: flex;
+  gap: 5px;
+}
+
+.aksi-surat button {
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 9px;
+  cursor: pointer;
+  background: #e8f2fb;
+  color: #1769aa;
+  font-size: 11px;
+}
+
+.aksi-surat .hapus {
+  background: #feecec;
+  color: #b42318;
+}
+
+.status-surat {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  color: #1769aa;
+  background: #e8f2fb;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.modal-surat {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 35, 55, .55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.modal-surat.hidden {
+  display: none !important;
+}
+
+.modal-surat-card {
+  background: white;
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 13px;
+  padding: 25px;
+}
+
+.modal-surat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.modal-surat-header h2 {
+  font-size: 19px;
+  color: #164b73;
+}
+
+.modal-surat-header p {
+  color: #78899a;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.modal-close {
+  border: 0;
+  background: transparent;
+  font-size: 27px;
+  cursor: pointer;
+  color: #78899a;
+}
+
+.form-grid-surat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-grid-surat label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.form-full {
+  grid-column: 1 / -1;
+}
+
+.form-grid-surat textarea {
+  resize: vertical;
+}
+
+.form-grid-surat small {
+  display: block;
+  margin-top: 6px;
+  color: #78899a;
+  font-size: 11px;
+}
+
+.modal-surat-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.surat-stats {
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .form-grid-surat {
+    grid-template-columns: 1fr;
+  }
+
+  .form-full {
+    grid-column: auto;
+  }
+
+  .modal-surat-card {
+    padding: 18px;
+  }
+
+  .filter-surat select {
+    flex: 1;
+  }
+}
