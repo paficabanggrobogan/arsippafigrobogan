@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16834a">
+  <title>ARSIP DIGITAL PAFI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <main id="loginPage" class="login-page">
+    <section class="login-card">
+      <div class="brand-logo">PAFI</div>
+      <h1>ARSIP DIGITAL</h1>
+      <p class="brand-subtitle">PAFI CABANG KABUPATEN GROBOGAN</p>
+
+      <div class="login-divider"></div>
+
+      <h2>Selamat Datang</h2>
+      <p class="muted">Silakan masuk menggunakan akun Anda</p>
+
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="Masukkan email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Masukkan password" required>
+
+        <button id="loginButton" type="submit">MASUK</button>
+        <p id="loginMessage" class="message"></p>
+      </form>
+
+      <p class="login-footer">Sistem Informasi Kearsipan Digital</p>
+    </section>
+  </main>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appPage" class="app-layout hidden">
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo small">PAFI</div>
+        <div>
+          <strong>ARSIP DIGITAL</strong>
+          <small>PAFI GROBOGAN</small>
+        </div>
+      </div>
+
+      <nav class="navigation">
+        <p class="nav-heading">MENU UTAMA</p>
+        <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-link" data-page="surat-masuk">✉ Surat Masuk</button>
+        <button class="nav-link" data-page="surat-keluar">➤ Surat Keluar</button>
+
+        <p class="nav-heading">ARSIP LAINNYA</p>
+        <button class="nav-link" data-page="surat-mandat">▤ Surat Mandat</button>
+        <button class="nav-link" data-page="surat-tugas">▤ Surat Tugas</button>
+        <button class="nav-link" data-page="surat-keterangan">▤ Surat Keterangan</button>
+        <button class="nav-link" data-page="surat-keputusan">▤ Surat Keputusan</button>
+
+        <p class="nav-heading">PENGELOLAAN</p>
+        <button class="nav-link" data-page="pengguna">♙ Manajemen Pengguna</button>
+        <button class="nav-link" data-page="log">◷ Log Aktivitas</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-info">
+          <div class="avatar">A</div>
+          <div>
+            <strong id="userName">Administrator</strong>
+            <small id="userRole">SUPERADMIN</small>
+          </div>
+        </div>
+        <button id="logoutButton" class="logout-button">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle" aria-label="Buka menu">☰</button>
+        <div>
+          <strong id="pageTitle">Dashboard</strong>
+          <small>PAFI CABANG KABUPATEN GROBOGAN</small>
+        </div>
+        <div class="topbar-label">ARSIP DIGITAL PAFI</div>
+      </header>
+
+      <section class="content-area">
+
+        <div id="page-dashboard" class="page-section">
+          <div class="welcome">
+            <div>
+              <h1>Dashboard</h1>
+              <p>Selamat datang di Sistem Arsip Digital PAFI Grobogan.</p>
+            </div>
+            <span id="todayDate"></span>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-icon">✉</span>
+              <div><p>Surat Masuk</p><h2 id="totalSuratMasuk">0</h2></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">➤</span>
+              <div><p>Surat Keluar</p><h2 id="totalSuratKeluar">0</h2></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">▤</span>
+              <div><p>Total Arsip</p><h2 id="totalArsip">0</h2></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">♙</span>
+              <div><p>Pengguna</p><h2 id="totalPengguna">0</h2></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Selamat Datang</h2>
+                <p>Pengelolaan dokumen dan arsip organisasi secara digital.</p>
+              </div>
+            </div>
+            <div class="quick-menu">
+              <button data-page="surat-masuk">+ Kelola Surat Masuk</button>
+              <button data-page="surat-keluar">+ Kelola Surat Keluar</button>
+            </div>
+          </article>
+        </div>
+
+        <div id="page-generic" class="page-section hidden">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 id="genericTitle">Modul Arsip</h2>
+                <p id="genericDescription">Halaman pengelolaan arsip.</p>
+              </div>
+            </div>
+            <div id="genericContent" class="empty-state">
+              Modul ini akan dihubungkan ke database pada tahap integrasi backend.
+            </div>
+          </article>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
