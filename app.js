@@ -149,6 +149,7 @@ loginForm.addEventListener("submit", async event => {
 // NAVIGASI ANTARMODUL
 // =========================================
 
+
 function bukaHalaman(page) {
   document.querySelectorAll(".nav-link").forEach(button => {
     button.classList.toggle(
@@ -158,13 +159,19 @@ function bukaHalaman(page) {
   });
 
   const dashboard = document.getElementById("page-dashboard");
+  const suratMasuk = document.getElementById("page-surat-masuk");
   const generic = document.getElementById("page-generic");
+
+  dashboard.classList.add("hidden");
+  suratMasuk.classList.add("hidden");
+  generic.classList.add("hidden");
 
   if (page === "dashboard") {
     dashboard.classList.remove("hidden");
-    generic.classList.add("hidden");
+  } else if (page === "surat-masuk") {
+    suratMasuk.classList.remove("hidden");
+    muatSuratMasuk();
   } else {
-    dashboard.classList.add("hidden");
     generic.classList.remove("hidden");
 
     document.getElementById("genericTitle").textContent =
@@ -180,12 +187,6 @@ function bukaHalaman(page) {
 
   document.getElementById("sidebar").classList.remove("open");
 }
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    bukaHalaman(button.dataset.page);
-  });
-});
 
 // =========================================
 // MENU MOBILE
