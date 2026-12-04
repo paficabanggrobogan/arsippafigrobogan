@@ -189,6 +189,22 @@ function bukaHalaman(page) {
 }
 
 // =========================================
+// EVENT KLIK MENU SIDEBAR
+// =========================================
+
+document.querySelectorAll(".nav-link").forEach(menu => {
+  menu.addEventListener("click", event => {
+    event.preventDefault();
+
+    const halaman = menu.dataset.page;
+
+    if (halaman) {
+      bukaHalaman(halaman);
+    }
+  });
+});
+
+// =========================================
 // MENU MOBILE
 // =========================================
 
