@@ -1,12 +1,12 @@
 
 :root {
-  --green: #16834a;
-  --green-dark: #10683a;
-  --green-light: #eaf6ee;
-  --text: #24332a;
-  --muted: #78847c;
-  --border: #e5ebe6;
-  --background: #f5f8f5;
+  --green: #1769aa;
+  --green-dark: #124c7c;
+  --green-light: #e8f2fb;
+  --text: #24364a;
+  --muted: #78899a;
+  --border: #dce7f0;
+  --background: #f3f7fb;
 }
 
 * {
@@ -30,7 +30,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #eaf6ee, #f7fbf8);
+  background: linear-gradient(135deg, #e8f2fb, #f7fbf8);
 }
 
 .login-card {
@@ -39,7 +39,7 @@ body {
   background: white;
   padding: 38px;
   border-radius: 18px;
-  box-shadow: 0 12px 40px rgba(25, 75, 43, .10);
+  box-shadow: 0 12px 40px rgba(23, 105, 170, .10);
   text-align: center;
 }
 
@@ -98,7 +98,7 @@ form input {
 
 form input:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(22, 131, 74, .10);
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, .10);
 }
 
 form button {
@@ -128,7 +128,7 @@ form button:disabled { opacity: .6; cursor: wait; }
   display: flex;
   flex-direction: column;
   color: white;
-  background: #145d37;
+  background: #164b73;
   z-index: 10;
 }
 
@@ -320,4 +320,52 @@ form button:disabled { opacity: .6; cursor: wait; }
   .stat-card p { font-size: 10px; }
   .welcome { align-items: flex-start; flex-direction: column; }
   .login-card { padding: 28px 22px; }
+}
+
+/* LOGO RESMI PAFI */
+.brand-image {
+  display: block;
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  margin: 0 auto 18px;
+  background: #ffffff;
+  border-radius: 14px;
+}
+
+.brand-image.small {
+  width: 45px;
+  height: 45px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 9px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+/* LATAR LOGIN TEMA BIRU */
+.login-page {
+  background: linear-gradient(135deg, #e8f2fb, #f7faff);
+}
+
+/* SIDEBAR TEMA BIRU */
+.sidebar {
+  background: #164b73;
+}
+
+/* TOMBOL UTAMA */
+form button,
+.quick-menu button {
+  background: #1769aa;
+}
+
+form button:hover,
+.quick-menu button:hover {
+  background: #124c7c;
+}
+
+/* AKSEN STATISTIK */
+.stat-icon {
+  background: #e8f2fb;
+  color: #1769aa;
 }
