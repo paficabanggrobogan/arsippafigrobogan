@@ -243,3 +243,370 @@ document.getElementById("logoutButton").addEventListener(
     tampilkanLogin();
   }
 })();
+
+
+/* =========================================
+   MODUL SURAT MASUK
+========================================= */
+
+let daftarSuratMasuk = [];
+
+function tokenAktif() {
+  return sessionStorage.getItem("PAFI_TOKEN");
+}
+
+async function panggilAPIAutentikasi(payload) {
+  const token = tokenAktif();
+
+  if (!token) {
+    throw new Error("Sesi berakhir. Silakan login kembali.");
+  }
+
+  const hasil = await panggilAPI({
+    ...payload,
+    token: token
+  });
+
+  if (!hasil.sukses) {
+    throw new Error(hasil.pesan || "Permintaan gagal.");
+  }
+
+  return hasil.data;
+}
+
+function tanggalHariIni() {
+  const sekarang = new Date();
+  const tahun = sekarang.getFullYear();
+  const bulan = String(sekarang.getMonth() + 1).padStart(2, "0");
+  const hari = String(sekarang.getDate()).padStart(2, "0");
+
+  return `${tahun}-${bulan}-${hari}`;
+}
+
+function escapeHTML(nilai) {
+  return String(nilai ?? "").replace(/[&<>"']/g, karakter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[karakter]);
+}
+
+async function muatSuratMasuk() {
+  const tbody = document.getElementById("tabelSuratMasuk");
+  const status = document.getElementById("statusSuratMasuk");
+
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="8" class="empty-cell">Memuat data surat...</td></tr>';
+
+  try {
+    const filter = {
+      keyword: document.getElementById("cariSuratMasuk").value.trim(),
+      tahun: document.getElementById("filterTahunSurat").value,
+      bulan: document.getElementById("filterBulanSurat").value
+    };
+
+    const hasil = await panggilAPIAutentikasi({
+      action: "getSuratMasuk",
+      filter: filter
+    });
+
+    daftarSuratMasuk = Array.isArray(hasil) ? hasil : [];
+
+    tampilkanTabelSuratMasuk();
+    isiFilterTahun();
+
+    status.textContent =
+      "Ditemukan " + daftarSuratMasuk.length + " arsip surat masuk.";
+
+  } catch (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="8" class="empty-cell">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+
+    status.textContent = "Gagal mengambil data surat.";
+  }
+}
+
+function tampilkanTabelSuratMasuk() {
+  const tbody = document.getElementById("tabelSuratMasuk");
+  const tahunIni = String(new Date().getFullYear());
+
+  document.getElementById("jumlahSuratMasuk").textContent =
+    daftarSuratMasuk.length;
+
+  document.getElementById("jumlahSuratTahunIni").textContent =
+    daftarSuratMasuk.filter(item =>
+      String(item.tanggalDiterima || "").startsWith(tahunIni)
+    ).length;
+
+  if (!daftarSuratMasuk.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="8" class="empty-cell">Belum ada arsip surat masuk.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = daftarSuratMasuk.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td><strong>${escapeHTML(item.noAgenda)}</strong></td>
+      <td>${escapeHTML(item.nomorSurat)}</td>
+      <td>${escapeHTML(item.tanggalDiterima)}</td>
+      <td>${escapeHTML(item.pengirim)}</td>
+      <td>${escapeHTML(item.perihal)}</td>
+      <td><span class="status-surat">${escapeHTML(item.status)}</span></td>
+      <td>
+        <div class="aksi-surat">
+          <button data-aksi="detail" data-id="${escapeHTML(item.idSurat)}">Detail</button>
+          <button data-aksi="edit" data-id="${escapeHTML(item.idSurat)}">Edit</button>
+          <button class="hapus" data-aksi="hapus" data-id="${escapeHTML(item.idSurat)}">Arsipkan</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function isiFilterTahun() {
+  const select = document.getElementById("filterTahunSurat");
+  const nilaiLama = select.value;
+
+  const tahun = [...new Set(
+    daftarSuratMasuk
+      .map(item => String(item.tanggalDiterima || "").substring(0, 4))
+      .filter(Boolean)
+  )].sort().reverse();
+
+  select.innerHTML =
+    '<option value="">Semua Tahun</option>' +
+    tahun.map(item =>
+      `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`
+    ).join("");
+
+  select.value = nilaiLama;
+}
+
+function bukaFormSurat() {
+  document.getElementById("formSuratMasuk").reset();
+  document.getElementById("idSuratEdit").value = "";
+  document.getElementById("judulFormSurat").textContent = "Tambah Surat Masuk";
+  document.getElementById("pesanFormSurat").textContent = "";
+  document.getElementById("smInfoFile").textContent =
+    "Pilih file PDF surat asli.";
+  document.getElementById("smFile").required = true;
+  document.getElementById("modalSuratMasuk").classList.remove("hidden");
+}
+
+function tutupFormSurat() {
+  document.getElementById("modalSuratMasuk").classList.add("hidden");
+}
+
+async function fileKeBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const hasil = String(reader.result);
+      resolve(hasil.substring(hasil.indexOf(",") + 1));
+    };
+
+    reader.onerror = () => reject(new Error("Gagal membaca file PDF."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function simpanFormSurat(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("simpanSurat");
+  const pesan = document.getElementById("pesanFormSurat");
+  const file = document.getElementById("smFile").files[0];
+  const idSurat = document.getElementById("idSuratEdit").value;
+
+  if (!idSurat && !file) {
+    pesan.textContent = "Pilih dokumen PDF terlebih dahulu.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (file) {
+    if (file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")) {
+      pesan.textContent = "Dokumen harus berformat PDF.";
+      pesan.style.color = "#dc2626";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      pesan.textContent = "Ukuran PDF maksimal 10 MB.";
+      pesan.style.color = "#dc2626";
+      return;
+    }
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+  pesan.textContent = "Sedang mengirim data dan dokumen...";
+  pesan.style.color = "#1769aa";
+
+  try {
+    const data = {
+      idSurat: idSurat,
+      nomorSurat: document.getElementById("smNomorSurat").value.trim(),
+      tanggalSurat: document.getElementById("smTanggalSurat").value,
+      tanggalDiterima: document.getElementById("smTanggalDiterima").value,
+      pengirim: document.getElementById("smPengirim").value.trim(),
+      perihal: document.getElementById("smPerihal").value.trim(),
+      keterangan: document.getElementById("smKeterangan").value.trim()
+    };
+
+    if (file) {
+      data.file = {
+        name: file.name,
+        mimeType: file.type || "application/pdf",
+        base64: await fileKeBase64(file)
+      };
+    }
+
+    const hasil = await panggilAPIAutentikasi({
+      action: idSurat ? "updateSuratMasuk" : "saveSuratMasuk",
+      data: data
+    });
+
+    pesan.textContent = hasil.pesan || "Berhasil disimpan.";
+    pesan.style.color = "#15803d";
+
+    await muatSuratMasuk();
+
+    setTimeout(tutupFormSurat, 700);
+
+  } catch (error) {
+    pesan.textContent = error.message;
+    pesan.style.color = "#dc2626";
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Surat";
+  }
+}
+
+async function editSuratMasuk(id) {
+  try {
+    const item = await panggilAPIAutentikasi({
+      action: "getDetailSuratMasuk",
+      idSurat: id
+    });
+
+    document.getElementById("idSuratEdit").value = item.idSurat;
+    document.getElementById("smNomorSurat").value = item.nomorSurat || "";
+    document.getElementById("smTanggalSurat").value = item.tanggalSurat || "";
+    document.getElementById("smTanggalDiterima").value = item.tanggalDiterima || "";
+    document.getElementById("smPengirim").value = item.pengirim || "";
+    document.getElementById("smPerihal").value = item.perihal || "";
+    document.getElementById("smKeterangan").value = item.keterangan || "";
+
+    document.getElementById("judulFormSurat").textContent = "Edit Surat Masuk";
+    document.getElementById("smFile").required = false;
+    document.getElementById("smInfoFile").textContent =
+      "Kosongkan jika ingin mempertahankan PDF lama.";
+
+    document.getElementById("pesanFormSurat").textContent = "";
+    document.getElementById("modalSuratMasuk").classList.remove("hidden");
+
+  } catch (error) {
+    alert("Gagal mengambil detail surat: " + error.message);
+  }
+}
+
+async function detailSuratMasuk(id) {
+  try {
+    const item = await panggilAPIAutentikasi({
+      action: "getDetailSuratMasuk",
+      idSurat: id
+    });
+
+    const pilihan = confirm(
+      "Nomor Agenda: " + item.noAgenda +
+      "\nNomor Surat: " + item.nomorSurat +
+      "\nTanggal Surat: " + item.tanggalSurat +
+      "\nTanggal Diterima: " + item.tanggalDiterima +
+      "\nPengirim: " + item.pengirim +
+      "\nPerihal: " + item.perihal +
+      "\nKeterangan: " + (item.keterangan || "-") +
+      "\n\nTekan OK untuk membuka dokumen PDF."
+    );
+
+    if (pilihan && item.fileId) {
+      const hasil = await panggilAPIAutentikasi({
+        action: "getUrlFileSurat",
+        fileId: item.fileId
+      });
+
+      window.open(hasil.url, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    alert("Gagal membuka surat: " + error.message);
+  }
+}
+
+async function arsipkanSuratMasuk(id) {
+  if (!confirm("Apakah Anda yakin ingin mengarsipkan surat ini?")) return;
+
+  try {
+    const hasil = await panggilAPIAutentikasi({
+      action: "deleteSuratMasuk",
+      idSurat: id
+    });
+
+    alert(hasil.pesan || "Surat berhasil diarsipkan.");
+    await muatSuratMasuk();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan surat: " + error.message);
+  }
+}
+
+// =========================================
+// EVENT HALAMAN SURAT MASUK
+// =========================================
+
+document.getElementById("btnTambahSurat")
+  .addEventListener("click", bukaFormSurat);
+
+document.getElementById("tutupModalSurat")
+  .addEventListener("click", tutupFormSurat);
+
+document.getElementById("batalSurat")
+  .addEventListener("click", tutupFormSurat);
+
+document.getElementById("formSuratMasuk")
+  .addEventListener("submit", simpanFormSurat);
+
+document.getElementById("btnRefreshSurat")
+  .addEventListener("click", muatSuratMasuk);
+
+document.getElementById("cariSuratMasuk")
+  .addEventListener("input", muatSuratMasuk);
+
+document.getElementById("filterTahunSurat")
+  .addEventListener("change", muatSuratMasuk);
+
+document.getElementById("filterBulanSurat")
+  .addEventListener("change", muatSuratMasuk);
+
+document.getElementById("tabelSuratMasuk")
+  .addEventListener("click", event => {
+    const tombol = event.target.closest("button[data-aksi]");
+    if (!tombol) return;
+
+    const id = tombol.dataset.id;
+    const aksi = tombol.dataset.aksi;
+
+    if (aksi === "detail") detailSuratMasuk(id);
+    if (aksi === "edit") editSuratMasuk(id);
+    if (aksi === "hapus") arsipkanSuratMasuk(id);
+  });
