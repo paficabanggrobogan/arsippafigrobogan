@@ -842,15 +842,53 @@ function tampilkanAktivitasTerbaru(data) {
   `).join("");
 }
 
+// =========================================
+// EVENT LISTENER TOMBOL PERBARUI DASHBOARD
+// =========================================
 
-// -----------------------------------------
-// TOMBOL PERBARUI DASHBOARD
-// -----------------------------------------
+function pasangEventDashboard() {
+  const tombol = document.getElementById("btnRefreshDashboard");
 
-document.getElementById("btnRefreshDashboard")
-  ?.addEventListener("click", function () {
-    muatDashboard();
+  if (!tombol) {
+    console.warn("Tombol Perbarui Dashboard tidak ditemukan.");
+    return;
+  }
+
+  // Mencegah pemasangan event listener berulang
+  if (tombol.dataset.listenerTerpasang === "true") {
+    return;
+  }
+
+  tombol.dataset.listenerTerpasang = "true";
+
+  tombol.addEventListener("click", async function () {
+    console.log("Tombol Perbarui Dashboard diklik.");
+
+    const teksAwal = tombol.innerHTML;
+
+    tombol.disabled = true;
+    tombol.innerHTML = "⏳ Memperbarui...";
+
+    try {
+      await muatDashboard();
+      console.log("Proses pembaruan Dashboard selesai.");
+    } catch (error) {
+      console.error("Pembaruan Dashboard gagal:", error);
+    } finally {
+      tombol.disabled = false;
+      tombol.innerHTML = teksAwal;
+    }
   });
+
+  console.log("Event listener Dashboard berhasil dipasang.");
+}
+
+// Pastikan elemen HTML sudah tersedia
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", pasangEventDashboard);
+} else {
+  pasangEventDashboard();
+}
 
 
 // -----------------------------------------
