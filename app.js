@@ -633,17 +633,37 @@ document.getElementById("tabelSuratMasuk")
    DASHBOARD DINAMIS - FRONTEND
 ========================================= */
 
+
 async function muatDashboard() {
   const status = document.getElementById("statusDashboard");
+  const pilihTahun = document.getElementById("pilihTahunGrafik");
 
   if (status) {
     status.textContent = "Memperbarui data dashboard...";
   }
 
   try {
+    const tahunDipilih = pilihTahun
+      ? pilihTahun.value
+      : "";
+
     const data = await panggilAPIAutentikasi({
-      action: "getDashboardData"
+      action: "getDashboardData",
+      tahun: tahunDipilih
     });
+
+    // Isi pilihan tahun dari data yang tersedia
+    if (pilihTahun) {
+      const tahunLama = String(data.tahun);
+
+      const daftarTahun = data.tahunTersedia || [data.tahun];
+
+      pilihTahun.innerHTML = daftarTahun.map(tahun => `
+        <option value="${tahun}">${tahun}</option>
+      `).join("");
+
+      pilihTahun.value = tahunLama;
+    }
 
     tampilkanStatistikDashboard(data);
     tampilkanGrafikDashboard(data);
@@ -651,20 +671,17 @@ async function muatDashboard() {
     tampilkanAktivitasTerbaru(data.aktivitasTerbaru || []);
 
     if (status) {
-      status.textContent =
-        "Data dashboard berhasil diperbarui.";
+      status.textContent = "Data dashboard berhasil diperbarui.";
     }
 
   } catch (error) {
     console.error("Gagal memuat dashboard:", error);
 
     if (status) {
-      status.textContent =
-        "Gagal memuat dashboard: " + error.message;
+      status.textContent = "Gagal memuat dashboard: " + error.message;
     }
   }
 }
-
 
 // -----------------------------------------
 // KARTU STATISTIK
@@ -700,9 +717,6 @@ function tampilkanGrafikDashboard(data) {
   const label = grafik.label || [];
   const masuk = grafik.suratMasuk || [];
   const keluar = grafik.suratKeluar || [];
-
-  document.getElementById("tahunGrafikDashboard").textContent =
-    data.tahun || "-";
 
   const nilaiTertinggi = Math.max(
     1,
@@ -847,3 +861,6 @@ document.querySelectorAll("[data-dashboard-page]")
       bukaHalaman(tombol.dataset.dashboardPage);
     });
   });
+
+document.getElementById("pilihTahunGrafik")
+  .addEventListener("change", muatDashboard);
