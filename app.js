@@ -627,3 +627,223 @@ document.getElementById("tabelSuratMasuk")
     if (aksi === "edit") editSuratMasuk(id);
     if (aksi === "hapus") arsipkanSuratMasuk(id);
   });
+
+
+/* =========================================
+   DASHBOARD DINAMIS - FRONTEND
+========================================= */
+
+async function muatDashboard() {
+  const status = document.getElementById("statusDashboard");
+
+  if (status) {
+    status.textContent = "Memperbarui data dashboard...";
+  }
+
+  try {
+    const data = await panggilAPIAutentikasi({
+      action: "getDashboardData"
+    });
+
+    tampilkanStatistikDashboard(data);
+    tampilkanGrafikDashboard(data);
+    tampilkanArsipTerbaru(data.arsipTerbaru || []);
+    tampilkanAktivitasTerbaru(data.aktivitasTerbaru || []);
+
+    if (status) {
+      status.textContent =
+        "Data dashboard berhasil diperbarui.";
+    }
+
+  } catch (error) {
+    console.error("Gagal memuat dashboard:", error);
+
+    if (status) {
+      status.textContent =
+        "Gagal memuat dashboard: " + error.message;
+    }
+  }
+}
+
+
+// -----------------------------------------
+// KARTU STATISTIK
+// -----------------------------------------
+
+function tampilkanStatistikDashboard(data) {
+  const statistik = data.statistik || {};
+
+  document.getElementById("totalSuratMasuk").textContent =
+    statistik.suratMasuk ?? 0;
+
+  document.getElementById("totalSuratKeluar").textContent =
+    statistik.suratKeluar ?? 0;
+
+  document.getElementById("totalArsip").textContent =
+    statistik.totalArsip ?? 0;
+
+  document.getElementById("totalPengguna").textContent =
+    statistik.pengguna ?? 0;
+}
+
+
+// -----------------------------------------
+// GRAFIK SURAT PER BULAN
+// -----------------------------------------
+
+function tampilkanGrafikDashboard(data) {
+  const grafik = data.grafik || {};
+  const container = document.getElementById(
+    "grafikSuratDashboard"
+  );
+
+  const label = grafik.label || [];
+  const masuk = grafik.suratMasuk || [];
+  const keluar = grafik.suratKeluar || [];
+
+  document.getElementById("tahunGrafikDashboard").textContent =
+    data.tahun || "-";
+
+  const nilaiTertinggi = Math.max(
+    1,
+    ...masuk,
+    ...keluar
+  );
+
+  container.innerHTML = label.map((bulan, index) => {
+    const nilaiMasuk = Number(masuk[index] || 0);
+    const nilaiKeluar = Number(keluar[index] || 0);
+
+    const tinggiMasuk = nilaiMasuk
+      ? Math.max(3, nilaiMasuk / nilaiTertinggi * 145)
+      : 0;
+
+    const tinggiKeluar = nilaiKeluar
+      ? Math.max(3, nilaiKeluar / nilaiTertinggi * 145)
+      : 0;
+
+    return `
+      <div class="grafik-bulan">
+        <div class="grafik-kolom">
+          <div
+            class="grafik-bar masuk"
+            style="height:${tinggiMasuk}px"
+            title="Surat Masuk: ${nilaiMasuk}">
+          </div>
+
+          <div
+            class="grafik-bar keluar"
+            style="height:${tinggiKeluar}px"
+            title="Surat Keluar: ${nilaiKeluar}">
+          </div>
+        </div>
+
+        <span class="grafik-label">
+          ${escapeHTML(bulan)}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+
+
+// -----------------------------------------
+// ARSIP SURAT TERBARU
+// -----------------------------------------
+
+function tampilkanArsipTerbaru(data) {
+  const container = document.getElementById(
+    "daftarArsipTerbaru"
+  );
+
+  if (!data.length) {
+    container.innerHTML = `
+      <div class="dashboard-empty">
+        Belum ada arsip surat masuk.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="dashboard-list-item">
+      <div class="dashboard-list-icon">✉</div>
+
+      <div class="dashboard-list-content">
+        <strong>
+          ${escapeHTML(item.perihal || "Tanpa perihal")}
+        </strong>
+
+        <small>
+          ${escapeHTML(item.noAgenda || "-")}
+          · ${escapeHTML(item.pengirim || "-")}
+        </small>
+
+        <small>
+          Diterima: ${escapeHTML(item.tanggalDiterima || "-")}
+        </small>
+      </div>
+    </div>
+  `).join("");
+}
+
+
+// -----------------------------------------
+// AKTIVITAS TERBARU
+// -----------------------------------------
+
+function tampilkanAktivitasTerbaru(data) {
+  const container = document.getElementById(
+    "daftarAktivitasTerbaru"
+  );
+
+  if (!data.length) {
+    container.innerHTML = `
+      <div class="dashboard-empty">
+        Belum ada aktivitas tercatat.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="dashboard-list-item">
+      <div class="dashboard-list-icon">◷</div>
+
+      <div class="dashboard-list-content">
+        <strong>
+          ${escapeHTML(item.nama || "Pengguna")}
+          · ${escapeHTML(item.aksi || "-")}
+        </strong>
+
+        <small>
+          Modul: ${escapeHTML(item.modul || "-")}
+        </small>
+
+        <small>
+          ${escapeHTML(item.waktu || "-")}
+        </small>
+      </div>
+    </div>
+  `).join("");
+}
+
+
+// -----------------------------------------
+// TOMBOL PERBARUI DASHBOARD
+// -----------------------------------------
+
+document.getElementById("btnRefreshDashboard")
+  .addEventListener("click", muatDashboard);
+
+
+// -----------------------------------------
+// TOMBOL LIHAT SEMUA DARI DASHBOARD
+// -----------------------------------------
+
+document.querySelectorAll("[data-dashboard-page]")
+  .forEach(tombol => {
+    tombol.addEventListener("click", () => {
+      bukaHalaman(tombol.dataset.dashboardPage);
+    });
+  });
