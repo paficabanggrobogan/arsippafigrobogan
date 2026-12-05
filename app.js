@@ -151,44 +151,36 @@ loginForm.addEventListener("submit", async event => {
 
 
 function bukaHalaman(page) {
-  document.querySelectorAll(".nav-link").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
+  document.querySelectorAll(".page-content").forEach(el => {
+    el.classList.add("hidden");
   });
 
   const dashboard = document.getElementById("page-dashboard");
   const suratMasuk = document.getElementById("page-surat-masuk");
+  const suratKeluar = document.getElementById("page-surat-keluar");
   const generic = document.getElementById("page-generic");
 
-  dashboard.classList.add("hidden");
-  suratMasuk.classList.add("hidden");
-  generic.classList.add("hidden");
-
   if (page === "dashboard") {
-  dashboard.classList.remove("hidden");
-  muatDashboard();
-} else if (page === "surat-masuk") {
-    suratMasuk.classList.remove("hidden");
-    muatSuratMasuk();
+    dashboard?.classList.remove("hidden");
+  } else if (page === "surat-masuk") {
+    suratMasuk?.classList.remove("hidden");
+    if (typeof muatSuratMasuk === "function") {
+      muatSuratMasuk();
+    }
+  } else if (page === "surat-keluar") {
+    suratKeluar?.classList.remove("hidden");
+    muatSuratKeluar();
   } else {
-    generic.classList.remove("hidden");
-
-    document.getElementById("genericTitle").textContent =
-      pageNames[page] || "Modul Arsip";
-
-    document.getElementById("genericDescription").textContent =
-      "Pengelolaan " + (pageNames[page] || "arsip") +
-      " PAFI Grobogan.";
+    generic?.classList.remove("hidden");
   }
 
-  document.getElementById("pageTitle").textContent =
-    pageNames[page] || "Dashboard";
-
-  document.getElementById("sidebar").classList.remove("open");
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.dataset.page === page
+    );
+  });
 }
-
 // =========================================
 // EVENT KLIK MENU SIDEBAR
 // =========================================
@@ -904,3 +896,424 @@ document.querySelectorAll("[data-dashboard-page]")
 
 document.getElementById("pilihTahunGrafik")
   .addEventListener("change", muatDashboard);
+
+/* =========================================
+   FRONTEND MODUL SURAT KELUAR
+========================================= */
+
+let daftarSuratKeluar = [];
+let daftarKodeSuratKeluar = [];
+
+/**
+ * Memanggil API dan memeriksa respons backend.
+ */
+async function apiSuratKeluar(payload) {
+  const hasil = await panggilAPI({
+    ...payload,
+    token: sessionStorage.getItem("PAFI_TOKEN")
+  });
+
+  if (!hasil || hasil.sukses !== true) {
+    throw new Error(
+      hasil?.pesan || "Terjadi kesalahan saat menghubungi server."
+    );
+  }
+
+  return hasil.data;
+}
+
+/**
+ * Mengubah file Word menjadi Base64.
+ */
+function fileWordKeBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const hasil = String(reader.result);
+      resolve(hasil.split(",")[1]);
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Gagal membaca file Word."));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Memuat daftar kode surat aktif.
+ */
+async function muatKodeSuratKeluar() {
+  const select = document.getElementById("skKodeSurat");
+
+  try {
+    const data = await apiSuratKeluar({
+      action: "getDaftarKodeSurat"
+    });
+
+    daftarKodeSuratKeluar = Array.isArray(data) ? data : [];
+
+    select.innerHTML = '<option value="">Pilih Kode Surat</option>';
+
+    daftarKodeSuratKeluar.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.kodeSurat;
+      option.textContent =
+        item.kodeSurat + " - " + item.keterangan;
+      select.appendChild(option);
+    });
+
+    const filter = document.getElementById("filterKodeKeluar");
+    if (filter) {
+      const pilihan = filter.value;
+
+      filter.innerHTML =
+        '<option value="">Semua Kode Surat</option>';
+
+      daftarKodeSuratKeluar.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.kodeSurat;
+        option.textContent = item.kodeSurat;
+        filter.appendChild(option);
+      });
+
+      filter.value = pilihan;
+    }
+
+  } catch (error) {
+    console.error(error);
+    select.innerHTML =
+      '<option value="">Gagal memuat kode surat</option>';
+    alert(error.message);
+  }
+}
+
+/**
+ * Memuat arsip surat keluar.
+ */
+async function muatSuratKeluar() {
+  const tbody = document.getElementById("tabelSuratKeluar");
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="8" class="text-center">Memuat data...</td>
+    </tr>
+  `;
+
+  try {
+    const hasil = await apiSuratKeluar({
+      action: "getSuratKeluar",
+      filter: {}
+    });
+
+    daftarSuratKeluar = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunKeluar();
+    await muatKodeSuratKeluar();
+    tampilkanTabelSuratKeluar();
+
+  } catch (error) {
+    console.error(error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center">
+          Gagal memuat data: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+/**
+ * Mengisi filter tahun berdasarkan data arsip.
+ */
+function isiFilterTahunKeluar() {
+  const select = document.getElementById("filterTahunKeluar");
+  const pilihan = select.value;
+
+  const tahun = [
+    ...new Set(
+      daftarSuratKeluar.map(item => {
+        const nilai = item.tanggalSurat;
+        if (!nilai) return "";
+
+        const tanggal = new Date(nilai);
+        return isNaN(tanggal.getTime())
+          ? ""
+          : String(tanggal.getFullYear());
+      }).filter(Boolean)
+    )
+  ].sort((a, b) => Number(b) - Number(a));
+
+  select.innerHTML = '<option value="">Semua Tahun</option>';
+
+  tahun.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    select.appendChild(option);
+  });
+
+  if (tahun.includes(pilihan)) {
+    select.value = pilihan;
+  }
+}
+
+/**
+ * Menampilkan tabel arsip.
+ */
+function tampilkanTabelSuratKeluar() {
+  const tbody = document.getElementById("tabelSuratKeluar");
+  const keyword = document
+    .getElementById("cariSuratKeluar")
+    .value.toLowerCase()
+    .trim();
+
+  const filterTahun = document.getElementById(
+    "filterTahunKeluar"
+  ).value;
+
+  const filterKode = document.getElementById(
+    "filterKodeKeluar"
+  ).value;
+
+  const data = daftarSuratKeluar.filter(item => {
+    const nomor = String(item.nomorSurat || "");
+    const tujuan = String(item.tujuan || "");
+    const perihal = String(item.perihal || "");
+
+    const cocokKeyword =
+      nomor.toLowerCase().includes(keyword) ||
+      tujuan.toLowerCase().includes(keyword) ||
+      perihal.toLowerCase().includes(keyword);
+
+    const tanggal = item.tanggalSurat
+      ? new Date(item.tanggalSurat)
+      : null;
+
+    const tahun = tanggal && !isNaN(tanggal.getTime())
+      ? String(tanggal.getFullYear())
+      : "";
+
+    const cocokTahun = !filterTahun || tahun === filterTahun;
+
+    const cocokKode =
+      !filterKode || nomor.includes(filterKode);
+
+    return cocokKeyword && cocokTahun && cocokKode;
+  });
+
+  const tahunSekarang = String(new Date().getFullYear());
+
+  document.getElementById("jumlahSuratKeluar").textContent =
+    daftarSuratKeluar.length;
+
+  document.getElementById("jumlahSuratKeluarTahun").textContent =
+    daftarSuratKeluar.filter(item => {
+      const tanggal = new Date(item.tanggalSurat);
+      return !isNaN(tanggal.getTime()) &&
+        String(tanggal.getFullYear()) === tahunSekarang;
+    }).length;
+
+  if (!data.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center">
+          Belum ada data surat keluar.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = data.map((item, index) => {
+    const tanggal = item.tanggalSurat
+      ? new Date(item.tanggalSurat).toLocaleDateString("id-ID")
+      : "-";
+
+    const kode = String(item.nomorSurat || "")
+      .match(/S-(?:INT|EKS)\.\d{2}/)?.[0] || "-";
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHTML(item.nomorSurat || "-")}</td>
+        <td>${tanggal}</td>
+        <td>${escapeHTML(kode)}</td>
+        <td>${escapeHTML(item.tujuan || "-")}</td>
+        <td>${escapeHTML(item.perihal || "-")}</td>
+        <td>
+          ${
+            item.linkFile
+              ? `<a href="${escapeHTML(item.linkFile)}"
+                   target="_blank" rel="noopener">Lihat PDF</a>`
+              : "-"
+          }
+        </td>
+        <td>
+          <button class="btn btn-sm btn-danger"
+            onclick="arsipkanSuratKeluar('${escapeHTML(item.idSurat)}')">
+            Arsipkan
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/**
+ * Membuka modal pembuatan surat.
+ */
+function bukaModalSuratKeluar() {
+  document.getElementById("formSuratKeluar").reset();
+
+  const hariIni = new Date();
+  const tanggal = [
+    hariIni.getFullYear(),
+    String(hariIni.getMonth() + 1).padStart(2, "0"),
+    String(hariIni.getDate()).padStart(2, "0")
+  ].join("-");
+
+  document.getElementById("skTanggalSurat").value = tanggal;
+  document.getElementById("skTanggalDikirim").value = tanggal;
+
+  document.getElementById("modalSuratKeluar")
+    .classList.remove("hidden");
+
+  muatKodeSuratKeluar();
+}
+
+/**
+ * Menutup modal.
+ */
+function tutupModalSuratKeluar() {
+  document.getElementById("modalSuratKeluar")
+    .classList.add("hidden");
+}
+
+/**
+ * Proses generate nomor dan PDF.
+ */
+async function prosesGenerateSuratKeluar(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById(
+    "btnProsesSuratKeluar"
+  );
+
+  const file = document.getElementById("skFile").files[0];
+
+  if (!file) {
+    alert("Silakan pilih file Word terlebih dahulu.");
+    return;
+  }
+
+  const ekstensi = file.name.split(".").pop().toLowerCase();
+
+  if (!["doc", "docx"].includes(ekstensi)) {
+    alert("File harus berformat .doc atau .docx.");
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Ukuran file maksimal 10 MB.");
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Sedang memproses...";
+
+  try {
+    const base64 = await fileWordKeBase64(file);
+
+    const data = {
+      kodeSurat: document.getElementById("skKodeSurat").value,
+      tanggalSurat: document.getElementById("skTanggalSurat").value,
+      tanggalDikirim: document.getElementById("skTanggalDikirim").value,
+      tujuan: document.getElementById("skTujuan").value.trim(),
+      perihal: document.getElementById("skPerihal").value.trim(),
+      keterangan: document.getElementById("skKeterangan").value.trim(),
+      diinputOleh: sessionStorage.getItem("PAFI_USER") || "",
+      file: {
+        name: file.name,
+        base64: base64
+      }
+    };
+
+    const hasil = await apiSuratKeluar({
+      action: "saveSuratKeluar",
+      data: data
+    });
+
+    alert(
+      "Surat berhasil dibuat!\n\nNomor Surat:\n" +
+      hasil.nomorSurat
+    );
+
+    tutupModalSuratKeluar();
+    await muatSuratKeluar();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank");
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Gagal membuat surat:\n" + error.message);
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Generate Nomor & PDF";
+  }
+}
+
+/**
+ * Mengarsipkan surat keluar.
+ */
+async function arsipkanSuratKeluar(idSurat) {
+  if (!confirm("Apakah surat ini akan diarsipkan?")) {
+    return;
+  }
+
+  try {
+    await apiSuratKeluar({
+      action: "deleteSuratKeluar",
+      idSurat: idSurat
+    });
+
+    alert("Surat berhasil diarsipkan.");
+    await muatSuratKeluar();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan surat:\n" + error.message);
+  }
+}
+
+/**
+ * Event listener modul Surat Keluar.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btnTambahSuratKeluar")
+    ?.addEventListener("click", bukaModalSuratKeluar);
+
+  document.getElementById("tutupModalKeluar")
+    ?.addEventListener("click", tutupModalSuratKeluar);
+
+  document.getElementById("batalSuratKeluar")
+    ?.addEventListener("click", tutupModalSuratKeluar);
+
+  document.getElementById("formSuratKeluar")
+    ?.addEventListener("submit", prosesGenerateSuratKeluar);
+
+  document.getElementById("cariSuratKeluar")
+    ?.addEventListener("input", tampilkanTabelSuratKeluar);
+
+  document.getElementById("filterTahunKeluar")
+    ?.addEventListener("change", tampilkanTabelSuratKeluar);
+
+  document.getElementById("filterKodeKeluar")
+    ?.addEventListener("change", tampilkanTabelSuratKeluar);
+});
