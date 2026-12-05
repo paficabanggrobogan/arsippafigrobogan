@@ -108,47 +108,117 @@
 
       <section class="content-area">
 
-        <div id="page-dashboard" class="page-section">
-          <div class="welcome">
-            <div>
-              <h1>Dashboard</h1>
-              <p>Selamat datang di Sistem Arsip Digital PAFI Grobogan.</p>
-            </div>
-            <span id="todayDate"></span>
-          </div>
+        
+<div id="page-dashboard" class="page-section">
 
-          <div class="stats-grid">
-            <article class="stat-card">
-              <span class="stat-icon">✉</span>
-              <div><p>Surat Masuk</p><h2 id="totalSuratMasuk">0</h2></div>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon">➤</span>
-              <div><p>Surat Keluar</p><h2 id="totalSuratKeluar">0</h2></div>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon">▤</span>
-              <div><p>Total Arsip</p><h2 id="totalArsip">0</h2></div>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon">♙</span>
-              <div><p>Pengguna</p><h2 id="totalPengguna">0</h2></div>
-            </article>
-          </div>
+  <div class="welcome dashboard-welcome">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Ringkasan pengelolaan arsip digital PAFI Cabang Kabupaten Grobogan.</p>
+    </div>
+    <div class="dashboard-date">
+      <span id="todayDate"></span>
+      <button type="button" class="btn-secondary" id="btnRefreshDashboard">
+        ↻ Perbarui
+      </button>
+    </div>
+  </div>
 
-          <article class="panel">
-            <div class="panel-heading">
-              <div>
-                <h2>Selamat Datang</h2>
-                <p>Pengelolaan dokumen dan arsip organisasi secara digital.</p>
-              </div>
-            </div>
-            <div class="quick-menu">
-              <button data-page="surat-masuk">+ Kelola Surat Masuk</button>
-              <button data-page="surat-keluar">+ Kelola Surat Keluar</button>
-            </div>
-          </article>
+  <!-- KARTU STATISTIK -->
+  <div class="stats-grid dashboard-stats">
+    <article class="stat-card">
+      <span class="stat-icon">✉</span>
+      <div>
+        <p>Surat Masuk Aktif</p>
+        <h2 id="totalSuratMasuk">0</h2>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-icon">➤</span>
+      <div>
+        <p>Surat Keluar</p>
+        <h2 id="totalSuratKeluar">0</h2>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-icon">▤</span>
+      <div>
+        <p>Total Arsip</p>
+        <h2 id="totalArsip">0</h2>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-icon">♙</span>
+      <div>
+        <p>Pengguna Aktif</p>
+        <h2 id="totalPengguna">0</h2>
+      </div>
+    </article>
+  </div>
+
+  <!-- GRAFIK SURAT -->
+  <article class="panel dashboard-panel">
+    <div class="panel-heading dashboard-panel-heading">
+      <div>
+        <h2>Statistik Arsip Surat</h2>
+        <p id="judulGrafikDashboard">Jumlah surat per bulan</p>
+      </div>
+      <span id="tahunGrafikDashboard" class="tahun-badge">-</span>
+    </div>
+
+    <div id="grafikSuratDashboard" class="grafik-surat">
+      <p class="dashboard-loading">Memuat grafik...</p>
+    </div>
+
+    <div class="grafik-legend">
+      <span><i class="legend-masuk"></i> Surat Masuk</span>
+      <span><i class="legend-keluar"></i> Surat Keluar</span>
+    </div>
+  </article>
+
+  <!-- ARSIP DAN AKTIVITAS -->
+  <div class="dashboard-columns">
+
+    <article class="panel dashboard-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Arsip Surat Terbaru</h2>
+          <p>Lima surat masuk terakhir yang tercatat.</p>
         </div>
+        <button type="button" class="text-button" data-dashboard-page="surat-masuk">
+          Lihat semua
+        </button>
+      </div>
+
+      <div class="dashboard-list" id="daftarArsipTerbaru">
+        <p class="dashboard-loading">Memuat arsip...</p>
+      </div>
+    </article>
+
+    <article class="panel dashboard-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Aktivitas Terbaru</h2>
+          <p>Catatan aktivitas pengguna sistem.</p>
+        </div>
+        <button type="button" class="text-button" data-dashboard-page="log">
+          Lihat semua
+        </button>
+      </div>
+
+      <div class="dashboard-list" id="daftarAktivitasTerbaru">
+        <p class="dashboard-loading">Memuat aktivitas...</p>
+      </div>
+    </article>
+
+  </div>
+
+  <p id="statusDashboard" class="dashboard-status"></p>
+
+</div>
 
         
 <!-- HALAMAN SURAT MASUK -->
