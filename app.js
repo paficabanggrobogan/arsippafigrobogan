@@ -848,7 +848,9 @@ function tampilkanAktivitasTerbaru(data) {
 // -----------------------------------------
 
 document.getElementById("btnRefreshDashboard")
-  .addEventListener("click", muatDashboard);
+  ?.addEventListener("click", function () {
+    muatDashboard();
+  });
 
 
 // -----------------------------------------
