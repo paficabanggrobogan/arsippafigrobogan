@@ -167,8 +167,9 @@ function bukaHalaman(page) {
   generic.classList.add("hidden");
 
   if (page === "dashboard") {
-    dashboard.classList.remove("hidden");
-  } else if (page === "surat-masuk") {
+  dashboard.classList.remove("hidden");
+  muatDashboard();
+} else if (page === "surat-masuk") {
     suratMasuk.classList.remove("hidden");
     muatSuratMasuk();
   } else {
