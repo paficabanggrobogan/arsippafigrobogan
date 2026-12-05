@@ -385,7 +385,173 @@
   </div>
 </div>
 
+<!-- HALAMAN SURAT KELUAR -->
+<section id="page-surat-keluar" class="page-content hidden">
 
+  <div class="page-header">
+    <div>
+      <h2>Arsip Surat Keluar</h2>
+      <p>Pengelolaan dan pembuatan surat keluar PAFI Kabupaten Grobogan.</p>
+    </div>
+    <button class="btn btn-primary" id="btnTambahSuratKeluar">
+      + Buat Surat Keluar
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Total Surat Keluar</span>
+        <h3 id="jumlahSuratKeluar">0</h3>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Surat Tahun Ini</span>
+        <h3 id="jumlahSuratKeluarTahun">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-header">
+      <div>
+        <h3>Daftar Arsip Surat Keluar</h3>
+        <p>Daftar surat yang sudah dibuat dan disimpan.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input
+        type="search"
+        id="cariSuratKeluar"
+        placeholder="Cari nomor surat, tujuan, atau perihal..."
+      >
+
+      <select id="filterTahunKeluar">
+        <option value="">Semua Tahun</option>
+      </select>
+
+      <select id="filterKodeKeluar">
+        <option value="">Semua Kode Surat</option>
+      </select>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor Surat</th>
+            <th>Tanggal</th>
+            <th>Kode</th>
+            <th>Tujuan</th>
+            <th>Perihal</th>
+            <th>Dokumen</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelSuratKeluar">
+          <tr>
+            <td colspan="8" class="text-center">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL BUAT SURAT KELUAR -->
+<div id="modalSuratKeluar" class="modal-surat hidden">
+  <div class="modal-content modal-large">
+
+    <div class="modal-header">
+      <div>
+        <h3>Buat Surat Keluar</h3>
+        <p>Unggah dokumen Word yang sudah memiliki penanda nomor surat.</p>
+      </div>
+      <button type="button" class="btn-close" id="tutupModalKeluar">&times;</button>
+    </div>
+
+    <form id="formSuratKeluar">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="skKodeSurat">Kode Surat *</label>
+          <select id="skKodeSurat" required>
+            <option value="">Memuat kode surat...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="skTanggalSurat">Tanggal Surat *</label>
+          <input type="date" id="skTanggalSurat" required>
+        </div>
+
+        <div class="form-group">
+          <label for="skTanggalDikirim">Tanggal Dikirim *</label>
+          <input type="date" id="skTanggalDikirim" required>
+        </div>
+
+        <div class="form-group">
+          <label for="skTujuan">Tujuan Surat *</label>
+          <input
+            type="text"
+            id="skTujuan"
+            placeholder="Nama instansi atau penerima surat"
+            required
+          >
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skPerihal">Perihal *</label>
+          <input
+            type="text"
+            id="skPerihal"
+            placeholder="Perihal surat"
+            required
+          >
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skKeterangan">Keterangan</label>
+          <textarea
+            id="skKeterangan"
+            rows="3"
+            placeholder="Keterangan tambahan (opsional)"
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skFile">Upload Dokumen Word *</label>
+          <input
+            type="file"
+            id="skFile"
+            accept=".doc,.docx"
+            required
+          >
+          <small>
+            File harus berformat .doc atau .docx dan memuat penanda
+            <strong>{{NOMOR_SURAT}}</strong> pada bagian nomor surat.
+          </small>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="batalSuratKeluar">
+          Batal
+        </button>
+        <button type="submit" class="btn btn-primary" id="btnProsesSuratKeluar">
+          Generate Nomor & PDF
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+        
         <div id="page-generic" class="page-section hidden">
           <article class="panel">
             <div class="panel-heading">
