@@ -151,36 +151,58 @@ loginForm.addEventListener("submit", async event => {
 
 
 function bukaHalaman(page) {
-  document.querySelectorAll(".page-content").forEach(el => {
+
+  // Sembunyikan semua halaman aplikasi
+  document.querySelectorAll(".page-section").forEach(el => {
     el.classList.add("hidden");
   });
 
-  const dashboard = document.getElementById("page-dashboard");
-  const suratMasuk = document.getElementById("page-surat-masuk");
-  const suratKeluar = document.getElementById("page-surat-keluar");
+  // Tentukan halaman yang ditampilkan
+  const halaman = document.getElementById("page-" + page);
   const generic = document.getElementById("page-generic");
 
-  if (page === "dashboard") {
-    dashboard?.classList.remove("hidden");
-  } else if (page === "surat-masuk") {
-    suratMasuk?.classList.remove("hidden");
-    if (typeof muatSuratMasuk === "function") {
-      muatSuratMasuk();
-    }
-  } else if (page === "surat-keluar") {
-    suratKeluar?.classList.remove("hidden");
-    muatSuratKeluar();
+  if (halaman) {
+    halaman.classList.remove("hidden");
   } else {
     generic?.classList.remove("hidden");
   }
 
+  // Perbarui judul bagian atas
+  const judul = pageNames[page] || "Modul Arsip";
+  document.getElementById("pageTitle").textContent = judul;
+
+  // Perbarui judul halaman generic
+  if (!halaman) {
+    document.getElementById("genericTitle").textContent = judul;
+    document.getElementById("genericDescription").textContent =
+      "Halaman pengelolaan " + judul + " PAFI Grobogan.";
+  }
+
+  // Tandai menu yang sedang aktif
   document.querySelectorAll(".nav-link").forEach(link => {
     link.classList.toggle(
       "active",
       link.dataset.page === page
     );
   });
+
+  // Muat data sesuai halaman
+  if (page === "dashboard") {
+    muatDashboard();
+  }
+
+  if (page === "surat-masuk") {
+    muatSuratMasuk();
+  }
+
+  if (page === "surat-keluar") {
+    muatSuratKeluar();
+  }
+
+  // Tutup sidebar pada tampilan HP
+  document.getElementById("sidebar")?.classList.remove("open");
 }
+
 // =========================================
 // EVENT KLIK MENU SIDEBAR
 // =========================================
