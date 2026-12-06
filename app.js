@@ -1222,26 +1222,18 @@ function tutupModalSuratKeluar() {
 async function prosesGenerateSuratKeluar(event) {
   event.preventDefault();
 
-  const tombol = document.getElementById(
-    "btnProsesSuratKeluar"
+  const tombol = document.getElementById("btnProsesSuratKeluar");
+  const linkGoogleDocs = document
+    .getElementById("skLinkGoogleDocs")
+    .value.trim();
+
+  // Validasi link Google Docs
+  const cocok = linkGoogleDocs.match(
+    /docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/
   );
 
-  const file = document.getElementById("skFile").files[0];
-
-  if (!file) {
-    alert("Silakan pilih file Word terlebih dahulu.");
-    return;
-  }
-
-  const ekstensi = file.name.split(".").pop().toLowerCase();
-
-  if (!["doc", "docx"].includes(ekstensi)) {
-    alert("File harus berformat .doc atau .docx.");
-    return;
-  }
-
-  if (file.size > 10 * 1024 * 1024) {
-    alert("Ukuran file maksimal 10 MB.");
+  if (!cocok) {
+    alert("Link tidak valid. Masukkan link Google Docs yang benar.");
     return;
   }
 
@@ -1249,8 +1241,6 @@ async function prosesGenerateSuratKeluar(event) {
   tombol.textContent = "Sedang memproses...";
 
   try {
-    const base64 = await fileWordKeBase64(file);
-
     const data = {
       kodeSurat: document.getElementById("skKodeSurat").value,
       tanggalSurat: document.getElementById("skTanggalSurat").value,
@@ -1258,11 +1248,8 @@ async function prosesGenerateSuratKeluar(event) {
       tujuan: document.getElementById("skTujuan").value.trim(),
       perihal: document.getElementById("skPerihal").value.trim(),
       keterangan: document.getElementById("skKeterangan").value.trim(),
-      diinputOleh: sessionStorage.getItem("PAFI_USER") || "",
-      file: {
-        name: file.name,
-        base64: base64
-      }
+      linkGoogleDocs: linkGoogleDocs,
+      diinputOleh: sessionStorage.getItem("PAFI_USER") || ""
     };
 
     const hasil = await apiSuratKeluar({
