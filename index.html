@@ -468,7 +468,10 @@
     <div class="modal-surat-header">
       <div>
         <h3>Buat Surat Keluar</h3>
-        <p>Unggah dokumen Word yang sudah memiliki penanda nomor surat.</p>
+        <p>
+  Tempel link Google Docs yang sudah disiapkan sekretaris.
+  Sistem akan mengisi nomor surat dan menghasilkan PDF.
+</p>
       </div>
       <button type="button" class="btn-close" id="tutupModalKeluar">&times;</button>
     </div>
@@ -524,19 +527,19 @@
         </div>
 
         <div class="form-group form-full">
-          <label for="skFile">Upload Dokumen Word *</label>
-          <input
-            type="file"
-            id="skFile"
-            accept=".doc,.docx"
-            required
-          >
-          <small>
-            File harus berformat .doc atau .docx dan memuat penanda
-            <strong>{{NOMOR_SURAT}}</strong> pada bagian nomor surat.
-          </small>
-        </div>
-
+  <label for="skLinkGoogleDocs">Link Google Docs *</label>
+  <input
+    type="url"
+    id="skLinkGoogleDocs"
+    placeholder="Tempel link Google Docs di sini"
+    required
+  >
+  <small>
+    Gunakan link dokumen Google Docs yang dapat diakses oleh akun
+    Google pemilik Apps Script. Dokumen harus memuat penanda
+    <strong>{{NOMOR_SURAT}}</strong>.
+  </small>
+</div>
       </div>
 
       <div class="modal-footer">
