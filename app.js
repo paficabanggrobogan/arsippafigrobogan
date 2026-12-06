@@ -199,6 +199,10 @@ function bukaHalaman(page) {
     muatSuratKeluar();
   }
 
+   if (page === "surat-mandat") {
+  muatSuratMandat();
+}
+
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -1453,3 +1457,463 @@ async function lihatRiwayatRevisiSuratKeluar(idSurat) {
     alert("Gagal mengambil riwayat revisi:\n" + error.message);
   }
 }
+
+
+/* =========================================
+   FRONTEND MODUL SURAT MANDAT
+   PAFI KABUPATEN GROBOGAN
+========================================= */
+
+let daftarSuratMandat = [];
+
+/**
+ * Komunikasi API Surat Mandat.
+ */
+async function apiSuratMandat(payload) {
+  const hasil = await panggilAPI({
+    ...payload,
+    token: sessionStorage.getItem("PAFI_TOKEN")
+  });
+
+  if (!hasil || hasil.sukses !== true) {
+    throw new Error(
+      hasil?.pesan || "Terjadi kesalahan saat menghubungi server."
+    );
+  }
+
+  return hasil.data;
+}
+
+/**
+ * Format tanggal ISO agar tidak bergeser karena timezone.
+ */
+function formatTanggalMandat(nilai) {
+  if (!nilai) return "-";
+
+  const bagian = String(nilai).split("-");
+  if (bagian.length !== 3) return nilai;
+
+  return bagian[2] + "-" + bagian[1] + "-" + bagian[0];
+}
+
+/**
+ * Memuat data Surat Mandat.
+ */
+async function muatSuratMandat() {
+  const tbody = document.getElementById("tabelSuratMandat");
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="8" class="text-center">Memuat data...</td>
+    </tr>
+  `;
+
+  try {
+    const hasil = await apiSuratMandat({
+      action: "getSuratMandat",
+      filter: {}
+    });
+
+    daftarSuratMandat = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunMandat();
+    tampilkanTabelSuratMandat();
+
+    document.getElementById("jumlahSuratMandat").textContent =
+      daftarSuratMandat.length;
+
+    const tahunIni = String(new Date().getFullYear());
+
+    document.getElementById("jumlahSuratMandatTahun").textContent =
+      daftarSuratMandat.filter(item =>
+        String(item.tanggalSurat || "").startsWith(tahunIni)
+      ).length;
+
+  } catch (error) {
+    console.error("Gagal memuat Surat Mandat:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center">
+          Gagal memuat data: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+/**
+ * Mengisi pilihan filter tahun.
+ */
+function isiFilterTahunMandat() {
+  const select = document.getElementById("filterTahunMandat");
+  const pilihan = select.value;
+
+  const tahun = [
+    ...new Set(
+      daftarSuratMandat.map(item =>
+        String(item.tanggalSurat || "").substring(0, 4)
+      ).filter(Boolean)
+    )
+  ].sort((a, b) => Number(b) - Number(a));
+
+  select.innerHTML = '<option value="">Semua Tahun</option>';
+
+  tahun.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    select.appendChild(option);
+  });
+
+  select.value = pilihan;
+}
+
+/**
+ * Menampilkan tabel Surat Mandat.
+ */
+function tampilkanTabelSuratMandat() {
+  const tbody = document.getElementById("tabelSuratMandat");
+
+  const keyword = document
+    .getElementById("cariSuratMandat")
+    .value.trim().toLowerCase();
+
+  const tahun = document.getElementById("filterTahunMandat").value;
+
+  const hasil = daftarSuratMandat.filter(item => {
+    const cocokTahun = !tahun ||
+      String(item.tanggalSurat || "").startsWith(tahun);
+
+    const teks = [
+      item.nomorSurat,
+      item.tujuan,
+      item.mandat,
+      item.keterangan
+    ].join(" ").toLowerCase();
+
+    return cocokTahun && teks.includes(keyword);
+  });
+
+  if (hasil.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center">
+          Tidak ada data Surat Mandat.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = hasil.map((item, index) => {
+    const tanggal = formatTanggalMandat(item.tanggalSurat);
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+
+        <td>${escapeHTML(item.nomorSurat || "-")}</td>
+
+        <td>${escapeHTML(tanggal)}</td>
+
+        <td>${escapeHTML(item.tujuan || "-")}</td>
+
+        <td>${escapeHTML(item.mandat || "-")}</td>
+
+        <td>
+          ${
+            item.linkFile
+              ? `<a href="${escapeHTML(item.linkFile)}"
+                   target="_blank" rel="noopener">Lihat PDF</a>`
+              : "-"
+          }
+        </td>
+
+        <td>${escapeHTML(item.status || "-")}</td>
+
+        <td>
+          <div class="aksi-surat">
+
+            <button
+              class="btn btn-sm btn-primary"
+              onclick="revisiPdfSuratMandat('${escapeHTML(item.idSurat)}')"
+            >
+              Revisi PDF
+            </button>
+
+            <button
+              class="btn btn-sm btn-secondary"
+              onclick="lihatRiwayatRevisiSuratMandat('${escapeHTML(item.idSurat)}')"
+            >
+              Riwayat
+            </button>
+
+            <button
+              class="btn btn-sm btn-danger"
+              onclick="arsipkanSuratMandat('${escapeHTML(item.idSurat)}')"
+            >
+              Arsipkan
+            </button>
+
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/**
+ * Membuka modal Surat Mandat.
+ */
+function bukaModalSuratMandat() {
+  document.getElementById("formSuratMandat").reset();
+
+  const hariIni = new Date();
+
+  const tanggal = [
+    hariIni.getFullYear(),
+    String(hariIni.getMonth() + 1).padStart(2, "0"),
+    String(hariIni.getDate()).padStart(2, "0")
+  ].join("-");
+
+  document.getElementById("smTanggalSurat").value = tanggal;
+
+  document.getElementById("modalSuratMandat")
+    .classList.remove("hidden");
+}
+
+/**
+ * Menutup modal Surat Mandat.
+ */
+function tutupModalSuratMandat() {
+  document.getElementById("modalSuratMandat")
+    .classList.add("hidden");
+}
+
+/**
+ * Membuat nomor dan PDF Surat Mandat.
+ */
+async function prosesGenerateSuratMandat(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnProsesSuratMandat");
+
+  const linkGoogleDocs = document
+    .getElementById("smLinkGoogleDocs")
+    .value.trim();
+
+  const cocok = linkGoogleDocs.match(
+    /docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/
+  );
+
+  if (!cocok) {
+    alert("Link Google Docs tidak valid.");
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Sedang memproses...";
+
+  try {
+    const pengguna = JSON.parse(
+      sessionStorage.getItem("PAFI_USER") || "{}"
+    );
+
+    const data = {
+      tanggalSurat: document.getElementById("smTanggalSurat").value,
+      tujuan: document.getElementById("smTujuan").value.trim(),
+      mandat: document.getElementById("smMandat").value.trim(),
+      keterangan: document.getElementById("smKeteranganMandat").value.trim(),
+      linkGoogleDocs: linkGoogleDocs,
+      diinputOleh: pengguna.nama || pengguna.email || "Pengguna aplikasi"
+    };
+
+    const hasil = await apiSuratMandat({
+      action: "saveSuratMandat",
+      data: data
+    });
+
+    alert(
+      "Surat Mandat berhasil dibuat!\n\n" +
+      "Nomor Surat:\n" + hasil.nomorSurat
+    );
+
+    tutupModalSuratMandat();
+
+    await muatSuratMandat();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    console.error("Gagal membuat Surat Mandat:", error);
+    alert("Gagal membuat Surat Mandat:\n" + error.message);
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Generate Nomor & PDF";
+  }
+}
+
+/**
+ * Mengarsipkan Surat Mandat.
+ */
+async function arsipkanSuratMandat(idSurat) {
+  if (!confirm("Apakah Surat Mandat ini akan diarsipkan?")) {
+    return;
+  }
+
+  try {
+    await apiSuratMandat({
+      action: "deleteSuratMandat",
+      idSurat: idSurat
+    });
+
+    alert("Surat Mandat berhasil diarsipkan.");
+
+    await muatSuratMandat();
+
+  } catch (error) {
+    console.error(error);
+    alert("Gagal mengarsipkan Surat Mandat:\n" + error.message);
+  }
+}
+
+/**
+ * Membuat PDF revisi dengan nomor surat yang sama.
+ */
+async function revisiPdfSuratMandat(idSurat) {
+  const surat = daftarSuratMandat.find(
+    item => String(item.idSurat) === String(idSurat)
+  );
+
+  if (!surat) {
+    alert("Data Surat Mandat tidak ditemukan.");
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Anda akan merevisi PDF Surat Mandat berikut:\n\n" +
+    "Nomor: " + surat.nomorSurat +
+    "\nTujuan: " + surat.tujuan +
+    "\n\nPastikan Google Docs sumber sudah diperbarui.\n" +
+    "Nomor surat tidak akan berubah.\n\n" +
+    "Lanjutkan revisi PDF?"
+  );
+
+  if (!konfirmasi) return;
+
+  const catatan = prompt(
+    "Masukkan catatan revisi:",
+    "Perbaikan isi Surat Mandat"
+  );
+
+  if (catatan === null) return;
+
+  try {
+    const hasil = await apiSuratMandat({
+      action: "revisiSuratMandat",
+      idSurat: idSurat,
+      catatan: catatan.trim()
+    });
+
+    alert(
+      "PDF Surat Mandat berhasil direvisi!\n\n" +
+      "Nomor Surat: " + hasil.nomorSurat +
+      "\nVersi: " + hasil.versi
+    );
+
+    await muatSuratMandat();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    console.error("Gagal revisi Surat Mandat:", error);
+    alert("Gagal melakukan revisi PDF:\n" + error.message);
+  }
+}
+
+/**
+ * Melihat riwayat revisi Surat Mandat.
+ */
+async function lihatRiwayatRevisiSuratMandat(idSurat) {
+  try {
+    const riwayat = await apiSuratMandat({
+      action: "getRiwayatRevisiSuratMandat",
+      idSurat: idSurat
+    });
+
+    if (!Array.isArray(riwayat) || riwayat.length === 0) {
+      alert("Belum ada riwayat revisi Surat Mandat.");
+      return;
+    }
+
+    const daftarVersi = riwayat.map(item => {
+      return (
+        "Versi " + item.versi +
+        " [" + item.status + "]\n" +
+        "Tanggal: " + (item.tanggalRevisi || "-") +
+        "\nCatatan: " + (item.catatan || "-") +
+        "\nOleh: " + (item.direvisiOleh || "-")
+      );
+    });
+
+    const pilihan = prompt(
+      "RIWAYAT REVISI SURAT MANDAT\n\n" +
+      daftarVersi.join("\n\n--------------------\n\n") +
+      "\n\nMasukkan nomor versi yang ingin dibuka.\n" +
+      "Kosongkan atau tekan Batal untuk menutup."
+    );
+
+    if (pilihan === null || pilihan.trim() === "") return;
+
+    const versiDipilih = riwayat.find(
+      item => String(item.versi) === pilihan.trim()
+    );
+
+    if (!versiDipilih) {
+      alert("Nomor versi tidak ditemukan.");
+      return;
+    }
+
+    if (!versiDipilih.linkPdf) {
+      alert("Link PDF versi tersebut tidak tersedia.");
+      return;
+    }
+
+    window.open(versiDipilih.linkPdf, "_blank", "noopener");
+
+  } catch (error) {
+    console.error("Gagal mengambil riwayat revisi:", error);
+    alert("Gagal mengambil riwayat revisi:\n" + error.message);
+  }
+}
+
+/**
+ * Event listener modul Surat Mandat.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+
+  document.getElementById("btnTambahSuratMandat")
+    ?.addEventListener("click", bukaModalSuratMandat);
+
+  document.getElementById("tutupModalMandat")
+    ?.addEventListener("click", tutupModalSuratMandat);
+
+  document.getElementById("batalSuratMandat")
+    ?.addEventListener("click", tutupModalSuratMandat);
+
+  document.getElementById("formSuratMandat")
+    ?.addEventListener("submit", prosesGenerateSuratMandat);
+
+  document.getElementById("cariSuratMandat")
+    ?.addEventListener("input", tampilkanTabelSuratMandat);
+
+  document.getElementById("filterTahunMandat")
+    ?.addEventListener("change", tampilkanTabelSuratMandat);
+
+});
