@@ -719,6 +719,216 @@
   </div>
 </div>
 
+
+<!-- =========================================
+     HALAMAN SURAT MANDAT
+========================================= -->
+
+<section id="page-surat-mandat" class="page-section hidden">
+
+  <div class="page-header">
+    <div>
+      <h2>Arsip Surat Mandat</h2>
+      <p>Pengelolaan dan pembuatan Surat Mandat PAFI Kabupaten Grobogan.</p>
+    </div>
+
+    <button class="btn btn-primary" id="btnTambahSuratMandat">
+      + Buat Surat Mandat
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Total Surat Mandat</span>
+        <h3 id="jumlahSuratMandat">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Surat Mandat Tahun Ini</span>
+        <h3 id="jumlahSuratMandatTahun">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+
+    <div class="content-header">
+      <div>
+        <h3>Daftar Arsip Surat Mandat</h3>
+        <p>Nomor surat dibuat otomatis berdasarkan pengaturan nomor Surat Mandat.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+
+      <input
+        type="search"
+        id="cariSuratMandat"
+        placeholder="Cari nomor surat, tujuan, atau uraian mandat..."
+      >
+
+      <select id="filterTahunMandat">
+        <option value="">Semua Tahun</option>
+      </select>
+
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="data-table">
+
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor Surat</th>
+            <th>Tanggal</th>
+            <th>Tujuan</th>
+            <th>Uraian Mandat</th>
+            <th>Dokumen</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="tabelSuratMandat">
+          <tr>
+            <td colspan="8" class="text-center">
+              Memuat data...
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</section>
+
+
+<!-- =========================================
+     MODAL BUAT SURAT MANDAT
+========================================= -->
+
+<div id="modalSuratMandat" class="modal-surat hidden">
+
+  <div class="modal-surat-card modal-large">
+
+    <div class="modal-surat-header">
+
+      <div>
+        <h3>Buat Surat Mandat</h3>
+        <p>
+          Isi informasi Surat Mandat, kemudian tempel link Google Docs
+          yang sudah disiapkan.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        id="tutupModalMandat"
+      >
+        &times;
+      </button>
+
+    </div>
+
+    <form id="formSuratMandat">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="smTanggalSurat">Tanggal Surat *</label>
+          <input
+            type="date"
+            id="smTanggalSurat"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="smTujuan">Tujuan / Penerima Mandat *</label>
+          <input
+            type="text"
+            id="smTujuan"
+            placeholder="Nama penerima mandat"
+            required
+          >
+        </div>
+
+        <div class="form-group form-full">
+          <label for="smMandat">Uraian Mandat *</label>
+          <textarea
+            id="smMandat"
+            rows="4"
+            placeholder="Tuliskan uraian atau tugas yang dimandatkan"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="smKeteranganMandat">Keterangan</label>
+          <textarea
+            id="smKeteranganMandat"
+            rows="3"
+            placeholder="Keterangan tambahan (opsional)"
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+
+          <label for="smLinkGoogleDocs">
+            Link Google Docs *
+          </label>
+
+          <input
+            type="url"
+            id="smLinkGoogleDocs"
+            placeholder="Tempel link Google Docs di sini"
+            required
+          >
+
+          <small>
+            Pastikan dokumen dapat diakses oleh akun Google pemilik Apps Script.
+            Dokumen harus memiliki penanda
+            <strong>{{NOMOR_SURAT}}</strong>
+            pada bagian nomor surat.
+          </small>
+
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="batalSuratMandat"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          id="btnProsesSuratMandat"
+        >
+          Generate Nomor & PDF
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
         <div id="page-generic" class="page-section hidden">
           <article class="panel">
             <div class="panel-heading">
