@@ -1504,7 +1504,7 @@ async function muatSuratMandat() {
 
   tbody.innerHTML = `
     <tr>
-      <td colspan="8" class="text-center">Memuat data...</td>
+      <td colspan="7" class="text-center">Memuat data...</td>
     </tr>
   `;
 
@@ -1534,7 +1534,7 @@ async function muatSuratMandat() {
 
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" class="text-center">
+        <td colspan="7" class="text-center">
           Gagal memuat data: ${escapeHTML(error.message)}
         </td>
       </tr>
@@ -1598,7 +1598,7 @@ function tampilkanTabelSuratMandat() {
   if (hasil.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" class="text-center">
+        <td colspan="7" class="text-center">
           Tidak ada data Surat Mandat.
         </td>
       </tr>
