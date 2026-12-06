@@ -1630,8 +1630,6 @@ function tampilkanTabelSuratMandat() {
           }
         </td>
 
-        <td>${escapeHTML(item.status || "-")}</td>
-
         <td>
           <div class="aksi-surat">
 
