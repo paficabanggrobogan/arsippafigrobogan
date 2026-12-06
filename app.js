@@ -1176,11 +1176,23 @@ function tampilkanTabelSuratKeluar() {
           }
         </td>
         <td>
-          <button class="btn btn-sm btn-danger"
-            onclick="arsipkanSuratKeluar('${escapeHTML(item.idSurat)}')">
-            Arsipkan
-          </button>
-        </td>
+  <div class="aksi-surat">
+    <button class="btn btn-sm btn-primary"
+      onclick="revisiPdfSuratKeluar('${escapeHTML(item.idSurat)}')">
+      Revisi PDF
+    </button>
+
+    <button class="btn btn-sm btn-secondary"
+      onclick="lihatRiwayatRevisiSuratKeluar('${escapeHTML(item.idSurat)}')">
+      Riwayat
+    </button>
+
+    <button class="btn btn-sm btn-danger"
+      onclick="arsipkanSuratKeluar('${escapeHTML(item.idSurat)}')">
+      Arsipkan
+    </button>
+  </div>
+</td>
       </tr>
     `;
   }).join("");
@@ -1326,3 +1338,118 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("filterKodeKeluar")
     ?.addEventListener("change", tampilkanTabelSuratKeluar);
 });
+
+
+/**
+ * Memproses revisi PDF surat keluar.
+ */
+async function revisiPdfSuratKeluar(idSurat) {
+  const surat = daftarSuratKeluar.find(
+    item => String(item.idSurat) === String(idSurat)
+  );
+
+  if (!surat) {
+    alert("Data surat tidak ditemukan.");
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Anda akan merevisi PDF surat berikut:\n\n" +
+    "Nomor: " + surat.nomorSurat +
+    "\nTujuan: " + surat.tujuan +
+    "\nPerihal: " + surat.perihal +
+    "\n\nPastikan Google Docs sumber sudah diperbarui.\n" +
+    "Nomor surat tidak akan berubah.\n\n" +
+    "Lanjutkan revisi PDF?"
+  );
+
+  if (!konfirmasi) return;
+
+  const catatan = prompt(
+    "Masukkan catatan revisi:",
+    "Perbaikan isi surat"
+  );
+
+  if (catatan === null) return;
+
+  try {
+    const hasil = await apiSuratKeluar({
+      action: "revisiSuratKeluar",
+      idSurat: idSurat,
+      catatan: catatan.trim()
+    });
+
+    alert(
+      "PDF berhasil direvisi!\n\n" +
+      "Nomor Surat: " + hasil.nomorSurat +
+      "\nVersi: " + hasil.versi
+    );
+
+    await muatSuratKeluar();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    console.error("Gagal revisi PDF:", error);
+    alert("Gagal melakukan revisi PDF:\n" + error.message);
+  }
+}
+
+
+/**
+ * Menampilkan riwayat seluruh versi PDF surat keluar.
+ */
+async function lihatRiwayatRevisiSuratKeluar(idSurat) {
+  try {
+    const riwayat = await apiSuratKeluar({
+      action: "getRiwayatRevisiSuratKeluar",
+      idSurat: idSurat
+    });
+
+    if (!Array.isArray(riwayat) || riwayat.length === 0) {
+      alert("Belum ada riwayat revisi untuk surat ini.");
+      return;
+    }
+
+    const daftarVersi = riwayat.map(item => {
+      return (
+        "Versi " + item.versi +
+        " [" + item.status + "]\n" +
+        "Tanggal: " + item.tanggalRevisi +
+        "\nCatatan: " + (item.catatan || "-") +
+        "\nOleh: " + (item.direvisiOleh || "-")
+      );
+    });
+
+    const pilihan = prompt(
+      "RIWAYAT REVISI SURAT KELUAR\n\n" +
+      daftarVersi.join("\n\n--------------------\n\n") +
+      "\n\nMasukkan nomor versi yang ingin dibuka (contoh: 1 atau 2).\n" +
+      "Kosongkan atau tekan Batal untuk menutup."
+    );
+
+    if (pilihan === null || pilihan.trim() === "") return;
+
+    const versiDipilih = riwayat.find(
+      item => String(item.versi) === pilihan.trim()
+    );
+
+    if (!versiDipilih) {
+      alert("Nomor versi tidak ditemukan.");
+      return;
+    }
+
+    if (!versiDipilih.linkPdf) {
+      alert("Link PDF versi tersebut tidak tersedia.");
+      return;
+    }
+
+    window.open(versiDipilih.linkPdf, "_blank", "noopener");
+
+  } catch (error) {
+    console.error("Gagal mengambil riwayat revisi:", error);
+    alert("Gagal mengambil riwayat revisi:\n" + error.message);
+  }
+}
