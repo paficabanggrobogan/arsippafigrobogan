@@ -207,6 +207,10 @@ function bukaHalaman(page) {
   muatSuratTugas();
 }
 
+if (page === "surat-keterangan") {
+  muatSuratKeterangan();
+}
+   
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -2332,4 +2336,412 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("filterTahunTugas")
     ?.addEventListener("change", tampilkanTabelSuratTugas);
+});
+
+let daftarSuratKeterangan = [];
+
+/**
+ * Komunikasi API Surat Keterangan.
+ */
+async function apiSuratKeterangan(payload) {
+  const hasil = await panggilAPI({
+    ...payload,
+    token: sessionStorage.getItem("PAFI_TOKEN")
+  });
+
+  if (!hasil || hasil.sukses !== true) {
+    throw new Error(
+      hasil?.pesan || "Terjadi kesalahan saat menghubungi server."
+    );
+  }
+
+  return hasil.data;
+}
+
+/**
+ * Format tanggal tanpa pergeseran timezone.
+ */
+function formatTanggalKeterangan(nilai) {
+  if (!nilai) return "-";
+
+  const bagian = String(nilai).split("-");
+  if (bagian.length !== 3) return nilai;
+
+  return bagian[2] + "-" + bagian[1] + "-" + bagian[0];
+}
+
+/**
+ * Memuat daftar Surat Keterangan.
+ */
+async function muatSuratKeterangan() {
+  const tbody = document.getElementById("tabelSuratKeterangan");
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="7" class="text-center">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiSuratKeterangan({
+      action: "getSuratKeterangan",
+      filter: {}
+    });
+
+    daftarSuratKeterangan = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunKeterangan();
+    tampilkanTabelSuratKeterangan();
+
+    const tahunIni = String(new Date().getFullYear());
+
+    document.getElementById("jumlahSuratKeterangan").textContent =
+      daftarSuratKeterangan.length;
+
+    document.getElementById("jumlahSuratKeteranganTahun").textContent =
+      daftarSuratKeterangan.filter(item =>
+        String(item.tanggalSurat || "").startsWith(tahunIni)
+      ).length;
+
+  } catch (error) {
+    console.error("Gagal memuat Surat Keterangan:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center">
+          Gagal memuat data: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+/**
+ * Mengisi filter tahun.
+ */
+function isiFilterTahunKeterangan() {
+  const select = document.getElementById("filterTahunKeterangan");
+  const pilihan = select.value;
+
+  const tahun = [
+    ...new Set(
+      daftarSuratKeterangan.map(item =>
+        String(item.tanggalSurat || "").substring(0, 4)
+      ).filter(Boolean)
+    )
+  ].sort((a, b) => Number(b) - Number(a));
+
+  select.innerHTML = '<option value="">Semua Tahun</option>';
+
+  tahun.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    select.appendChild(option);
+  });
+
+  select.value = pilihan;
+}
+
+/**
+ * Menampilkan tabel Surat Keterangan.
+ */
+function tampilkanTabelSuratKeterangan() {
+  const tbody = document.getElementById("tabelSuratKeterangan");
+  if (!tbody) return;
+
+  const keyword = document.getElementById("cariSuratKeterangan")
+    .value.trim().toLowerCase();
+
+  const tahun = document.getElementById("filterTahunKeterangan").value;
+
+  const hasil = daftarSuratKeterangan.filter(item => {
+    const cocokTahun = !tahun ||
+      String(item.tanggalSurat || "").startsWith(tahun);
+
+    const teks = [
+      item.nomorSurat,
+      item.tujuan,
+      item.uraianKeterangan,
+      item.keterangan
+    ].join(" ").toLowerCase();
+
+    return cocokTahun && teks.includes(keyword);
+  });
+
+  if (!hasil.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="text-center">Tidak ada data Surat Keterangan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = hasil.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nomorSurat || "-")}</td>
+      <td>${escapeHTML(formatTanggalKeterangan(item.tanggalSurat))}</td>
+      <td>${escapeHTML(item.tujuan || "-")}</td>
+      <td>${escapeHTML(item.uraianKeterangan || "-")}</td>
+      <td>
+        ${
+          item.linkFile
+            ? `<a href="${escapeHTML(item.linkFile)}"
+                 target="_blank" rel="noopener">Lihat PDF</a>`
+            : "-"
+        }
+      </td>
+      <td>
+        <div class="aksi-surat">
+          <button class="btn btn-sm btn-primary"
+            onclick="revisiPdfSuratKeterangan('${escapeHTML(item.idSurat)}')">
+            Revisi PDF
+          </button>
+
+          <button class="btn btn-sm btn-secondary"
+            onclick="lihatRiwayatRevisiSuratKeterangan('${escapeHTML(item.idSurat)}')">
+            Riwayat
+          </button>
+
+          <button class="btn btn-sm btn-danger"
+            onclick="arsipkanSuratKeterangan('${escapeHTML(item.idSurat)}')">
+            Arsipkan
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+/**
+ * Membuka modal.
+ */
+function bukaModalSuratKeterangan() {
+  document.getElementById("formSuratKeterangan").reset();
+
+  document.getElementById("sketTanggalSurat").value =
+    tanggalHariIni();
+
+  document.getElementById("modalSuratKeterangan")
+    .classList.remove("hidden");
+}
+
+/**
+ * Menutup modal.
+ */
+function tutupModalSuratKeterangan() {
+  document.getElementById("modalSuratKeterangan")
+    .classList.add("hidden");
+}
+
+/**
+ * Generate nomor dan PDF Surat Keterangan.
+ */
+async function prosesGenerateSuratKeterangan(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnProsesSuratKeterangan");
+
+  const linkGoogleDocs = document
+    .getElementById("sketLinkGoogleDocs").value.trim();
+
+  const cocok = linkGoogleDocs.match(
+    /docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/
+  );
+
+  if (!cocok) {
+    alert("Link Google Docs tidak valid.");
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Sedang memproses...";
+
+  try {
+    const pengguna = JSON.parse(
+      sessionStorage.getItem("PAFI_USER") || "{}"
+    );
+
+    const data = {
+      tanggalSurat: document.getElementById("sketTanggalSurat").value,
+      tujuan: document.getElementById("sketNama").value.trim(),
+      uraianKeterangan: document.getElementById("sketCatatan").value.trim(),
+      keterangan: document.getElementById("sketCatatan").value.trim(),
+      linkGoogleDocs: linkGoogleDocs,
+      diinputOleh: pengguna.nama || pengguna.email || "Pengguna aplikasi"
+    };
+
+    const hasil = await apiSuratKeterangan({
+      action: "saveSuratKeterangan",
+      data: data
+    });
+
+    alert(
+      "Surat Keterangan berhasil dibuat!\n\nNomor Surat:\n" +
+      hasil.nomorSurat
+    );
+
+    tutupModalSuratKeterangan();
+
+    await muatSuratKeterangan();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    console.error("Gagal membuat Surat Keterangan:", error);
+    alert("Gagal membuat Surat Keterangan:\n" + error.message);
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Generate Nomor & PDF";
+  }
+}
+
+/**
+ * Arsipkan Surat Keterangan.
+ */
+async function arsipkanSuratKeterangan(idSurat) {
+  if (!confirm("Apakah Surat Keterangan ini akan diarsipkan?")) return;
+
+  try {
+    const hasil = await apiSuratKeterangan({
+      action: "deleteSuratKeterangan",
+      idSurat: idSurat
+    });
+
+    alert(hasil.pesan || "Surat Keterangan berhasil diarsipkan.");
+
+    await muatSuratKeterangan();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan Surat Keterangan:\n" + error.message);
+  }
+}
+
+/**
+ * Revisi PDF dengan nomor yang sama.
+ */
+async function revisiPdfSuratKeterangan(idSurat) {
+  const surat = daftarSuratKeterangan.find(
+    item => String(item.idSurat) === String(idSurat)
+  );
+
+  if (!surat) {
+    alert("Data Surat Keterangan tidak ditemukan.");
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Anda akan merevisi PDF Surat Keterangan:\n\n" +
+    "Nomor: " + surat.nomorSurat +
+    "\nTujuan: " + surat.tujuan +
+    "\n\nPastikan Google Docs sumber sudah diperbarui." +
+    "\nNomor surat tidak akan berubah.\n\nLanjutkan?"
+  );
+
+  if (!konfirmasi) return;
+
+  const catatan = prompt(
+    "Masukkan catatan revisi:",
+    "Perbaikan isi Surat Keterangan"
+  );
+
+  if (catatan === null) return;
+
+  try {
+    const hasil = await apiSuratKeterangan({
+      action: "revisiSuratKeterangan",
+      idSurat: idSurat,
+      catatan: catatan.trim()
+    });
+
+    alert(
+      "PDF Surat Keterangan berhasil direvisi!\n\n" +
+      "Nomor: " + hasil.nomorSurat +
+      "\nVersi: " + hasil.versi
+    );
+
+    await muatSuratKeterangan();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    alert("Gagal revisi PDF:\n" + error.message);
+  }
+}
+
+/**
+ * Melihat riwayat revisi.
+ */
+async function lihatRiwayatRevisiSuratKeterangan(idSurat) {
+  try {
+    const riwayat = await apiSuratKeterangan({
+      action: "getRiwayatRevisiSuratKeterangan",
+      idSurat: idSurat
+    });
+
+    if (!Array.isArray(riwayat) || !riwayat.length) {
+      alert("Belum ada riwayat revisi Surat Keterangan.");
+      return;
+    }
+
+    const daftarVersi = riwayat.map(item =>
+      "Versi " + item.versi +
+      " [" + item.status + "]\n" +
+      "Tanggal: " + (item.tanggalRevisi || "-") +
+      "\nCatatan: " + (item.catatan || "-") +
+      "\nOleh: " + (item.direvisiOleh || "-")
+    );
+
+    const pilihan = prompt(
+      "RIWAYAT REVISI SURAT KETERANGAN\n\n" +
+      daftarVersi.join("\n\n--------------------\n\n") +
+      "\n\nMasukkan nomor versi yang ingin dibuka."
+    );
+
+    if (pilihan === null || pilihan.trim() === "") return;
+
+    const versi = riwayat.find(
+      item => String(item.versi) === pilihan.trim()
+    );
+
+    if (!versi) {
+      alert("Nomor versi tidak ditemukan.");
+      return;
+    }
+
+    if (!versi.linkPdf) {
+      alert("Link PDF tidak tersedia.");
+      return;
+    }
+
+    window.open(versi.linkPdf, "_blank", "noopener");
+
+  } catch (error) {
+    alert("Gagal mengambil riwayat revisi:\n" + error.message);
+  }
+}
+
+/**
+ * Event listener Surat Keterangan.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btnTambahSuratKeterangan")
+    ?.addEventListener("click", bukaModalSuratKeterangan);
+
+  document.getElementById("tutupModalKeterangan")
+    ?.addEventListener("click", tutupModalSuratKeterangan);
+
+  document.getElementById("batalSuratKeterangan")
+    ?.addEventListener("click", tutupModalSuratKeterangan);
+
+  document.getElementById("formSuratKeterangan")
+    ?.addEventListener("submit", prosesGenerateSuratKeterangan);
+
+  document.getElementById("cariSuratKeterangan")
+    ?.addEventListener("input", tampilkanTabelSuratKeterangan);
+
+  document.getElementById("filterTahunKeterangan")
+    ?.addEventListener("change", tampilkanTabelSuratKeterangan);
 });
