@@ -1265,3 +1265,60 @@ form button:hover,
 #page-surat-mandat .aksi-surat .btn-danger:hover {
   background: #fbd5d5;
 }
+
+
+/* =========================================
+   TOMBOL AKSI SURAT TUGAS
+   MENYERAGAMKAN DENGAN SURAT MANDAT
+========================================= */
+
+#page-surat-tugas .aksi-surat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 260px;
+}
+
+#page-surat-tugas .aksi-surat button {
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .2s ease;
+}
+
+/* REVISI PDF - BIRU */
+#page-surat-tugas .aksi-surat .btn-primary {
+  color: #fff;
+  background: #1769aa;
+}
+
+#page-surat-tugas .aksi-surat .btn-primary:hover {
+  background: #124c7c;
+}
+
+/* RIWAYAT - ABU-ABU */
+#page-surat-tugas .aksi-surat .btn-secondary {
+  color: #344054;
+  background: #e8eef5;
+}
+
+#page-surat-tugas .aksi-surat .btn-secondary:hover {
+  background: #d8e2ed;
+}
+
+/* ARSIPKAN - MERAH */
+#page-surat-tugas .aksi-surat .btn-danger {
+  color: #b42318;
+  background: #feecec;
+}
+
+#page-surat-tugas .aksi-surat .btn-danger:hover {
+  background: #fbd5d5;
+}
