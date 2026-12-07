@@ -203,6 +203,10 @@ function bukaHalaman(page) {
   muatSuratMandat();
 }
 
+   if (page === "surat-tugas") {
+  muatSuratTugas();
+}
+
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -1914,4 +1918,418 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("filterTahunMandat")
     ?.addEventListener("change", tampilkanTabelSuratMandat);
 
+});
+
+
+/* =========================================
+   FRONTEND MODUL SURAT TUGAS
+   PAFI KABUPATEN GROBOGAN
+========================================= */
+
+let daftarSuratTugas = [];
+
+/**
+ * Komunikasi API Surat Tugas.
+ */
+async function apiSuratTugas(payload) {
+  const hasil = await panggilAPI({
+    ...payload,
+    token: sessionStorage.getItem("PAFI_TOKEN")
+  });
+
+  if (!hasil || hasil.sukses !== true) {
+    throw new Error(
+      hasil?.pesan || "Terjadi kesalahan saat menghubungi server."
+    );
+  }
+
+  return hasil.data;
+}
+
+/**
+ * Format tanggal tanpa pergeseran timezone.
+ */
+function formatTanggalTugas(nilai) {
+  if (!nilai) return "-";
+
+  const bagian = String(nilai).split("-");
+  if (bagian.length !== 3) return nilai;
+
+  return bagian[2] + "-" + bagian[1] + "-" + bagian[0];
+}
+
+/**
+ * Memuat daftar Surat Tugas.
+ */
+async function muatSuratTugas() {
+  const tbody = document.getElementById("tabelSuratTugas");
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="7" class="text-center">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiSuratTugas({
+      action: "getSuratTugas",
+      filter: {}
+    });
+
+    daftarSuratTugas = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunTugas();
+    tampilkanTabelSuratTugas();
+
+    const tahunIni = String(new Date().getFullYear());
+
+    document.getElementById("jumlahSuratTugas").textContent =
+      daftarSuratTugas.length;
+
+    document.getElementById("jumlahSuratTugasTahun").textContent =
+      daftarSuratTugas.filter(item =>
+        String(item.tanggalSurat || "").startsWith(tahunIni)
+      ).length;
+
+  } catch (error) {
+    console.error("Gagal memuat Surat Tugas:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center">
+          Gagal memuat data: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+/**
+ * Mengisi filter tahun.
+ */
+function isiFilterTahunTugas() {
+  const select = document.getElementById("filterTahunTugas");
+  const pilihan = select.value;
+
+  const tahun = [
+    ...new Set(
+      daftarSuratTugas.map(item =>
+        String(item.tanggalSurat || "").substring(0, 4)
+      ).filter(Boolean)
+    )
+  ].sort((a, b) => Number(b) - Number(a));
+
+  select.innerHTML = '<option value="">Semua Tahun</option>';
+
+  tahun.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    select.appendChild(option);
+  });
+
+  select.value = pilihan;
+}
+
+/**
+ * Menampilkan tabel Surat Tugas.
+ */
+function tampilkanTabelSuratTugas() {
+  const tbody = document.getElementById("tabelSuratTugas");
+  if (!tbody) return;
+
+  const keyword = document.getElementById("cariSuratTugas")
+    .value.trim().toLowerCase();
+
+  const tahun = document.getElementById("filterTahunTugas").value;
+
+  const hasil = daftarSuratTugas.filter(item => {
+    const cocokTahun = !tahun ||
+      String(item.tanggalSurat || "").startsWith(tahun);
+
+    const teks = [
+      item.nomorSurat,
+      item.tujuan,
+      item.tugas,
+      item.keterangan
+    ].join(" ").toLowerCase();
+
+    return cocokTahun && teks.includes(keyword);
+  });
+
+  if (!hasil.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="text-center">Tidak ada data Surat Tugas.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = hasil.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nomorSurat || "-")}</td>
+      <td>${escapeHTML(formatTanggalTugas(item.tanggalSurat))}</td>
+      <td>${escapeHTML(item.tujuan || "-")}</td>
+      <td>${escapeHTML(item.tugas || "-")}</td>
+      <td>
+        ${
+          item.linkFile
+            ? `<a href="${escapeHTML(item.linkFile)}"
+                 target="_blank" rel="noopener">Lihat PDF</a>`
+            : "-"
+        }
+      </td>
+      <td>
+        <div class="aksi-surat">
+          <button class="btn btn-sm btn-primary"
+            onclick="revisiPdfSuratTugas('${escapeHTML(item.idSurat)}')">
+            Revisi PDF
+          </button>
+
+          <button class="btn btn-sm btn-secondary"
+            onclick="lihatRiwayatRevisiSuratTugas('${escapeHTML(item.idSurat)}')">
+            Riwayat
+          </button>
+
+          <button class="btn btn-sm btn-danger"
+            onclick="arsipkanSuratTugas('${escapeHTML(item.idSurat)}')">
+            Arsipkan
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+/**
+ * Membuka modal.
+ */
+function bukaModalSuratTugas() {
+  document.getElementById("formSuratTugas").reset();
+
+  document.getElementById("stTanggalSurat").value =
+    tanggalHariIni();
+
+  document.getElementById("modalSuratTugas")
+    .classList.remove("hidden");
+}
+
+/**
+ * Menutup modal.
+ */
+function tutupModalSuratTugas() {
+  document.getElementById("modalSuratTugas")
+    .classList.add("hidden");
+}
+
+/**
+ * Generate nomor dan PDF Surat Tugas.
+ */
+async function prosesGenerateSuratTugas(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnProsesSuratTugas");
+
+  const linkGoogleDocs = document
+    .getElementById("stLinkGoogleDocs").value.trim();
+
+  const cocok = linkGoogleDocs.match(
+    /docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/
+  );
+
+  if (!cocok) {
+    alert("Link Google Docs tidak valid.");
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Sedang memproses...";
+
+  try {
+    const pengguna = JSON.parse(
+      sessionStorage.getItem("PAFI_USER") || "{}"
+    );
+
+    const data = {
+      tanggalSurat: document.getElementById("stTanggalSurat").value,
+      tujuan: document.getElementById("stTujuan").value.trim(),
+      tugas: document.getElementById("stTugas").value.trim(),
+      keterangan: document.getElementById("stKeterangan").value.trim(),
+      linkGoogleDocs: linkGoogleDocs,
+      diinputOleh: pengguna.nama || pengguna.email || "Pengguna aplikasi"
+    };
+
+    const hasil = await apiSuratTugas({
+      action: "saveSuratTugas",
+      data: data
+    });
+
+    alert(
+      "Surat Tugas berhasil dibuat!\n\nNomor Surat:\n" +
+      hasil.nomorSurat
+    );
+
+    tutupModalSuratTugas();
+
+    await muatSuratTugas();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    console.error("Gagal membuat Surat Tugas:", error);
+    alert("Gagal membuat Surat Tugas:\n" + error.message);
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Generate Nomor & PDF";
+  }
+}
+
+/**
+ * Arsipkan Surat Tugas.
+ */
+async function arsipkanSuratTugas(idSurat) {
+  if (!confirm("Apakah Surat Tugas ini akan diarsipkan?")) return;
+
+  try {
+    const hasil = await apiSuratTugas({
+      action: "deleteSuratTugas",
+      idSurat: idSurat
+    });
+
+    alert(hasil.pesan || "Surat Tugas berhasil diarsipkan.");
+
+    await muatSuratTugas();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan Surat Tugas:\n" + error.message);
+  }
+}
+
+/**
+ * Revisi PDF dengan nomor yang sama.
+ */
+async function revisiPdfSuratTugas(idSurat) {
+  const surat = daftarSuratTugas.find(
+    item => String(item.idSurat) === String(idSurat)
+  );
+
+  if (!surat) {
+    alert("Data Surat Tugas tidak ditemukan.");
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Anda akan merevisi PDF Surat Tugas:\n\n" +
+    "Nomor: " + surat.nomorSurat +
+    "\nTujuan: " + surat.tujuan +
+    "\n\nPastikan Google Docs sumber sudah diperbarui." +
+    "\nNomor surat tidak akan berubah.\n\nLanjutkan?"
+  );
+
+  if (!konfirmasi) return;
+
+  const catatan = prompt(
+    "Masukkan catatan revisi:",
+    "Perbaikan isi Surat Tugas"
+  );
+
+  if (catatan === null) return;
+
+  try {
+    const hasil = await apiSuratTugas({
+      action: "revisiSuratTugas",
+      idSurat: idSurat,
+      catatan: catatan.trim()
+    });
+
+    alert(
+      "PDF Surat Tugas berhasil direvisi!\n\n" +
+      "Nomor: " + hasil.nomorSurat +
+      "\nVersi: " + hasil.versi
+    );
+
+    await muatSuratTugas();
+
+    if (hasil.linkFile) {
+      window.open(hasil.linkFile, "_blank", "noopener");
+    }
+
+  } catch (error) {
+    alert("Gagal revisi PDF:\n" + error.message);
+  }
+}
+
+/**
+ * Melihat riwayat revisi.
+ */
+async function lihatRiwayatRevisiSuratTugas(idSurat) {
+  try {
+    const riwayat = await apiSuratTugas({
+      action: "getRiwayatRevisiSuratTugas",
+      idSurat: idSurat
+    });
+
+    if (!Array.isArray(riwayat) || !riwayat.length) {
+      alert("Belum ada riwayat revisi Surat Tugas.");
+      return;
+    }
+
+    const daftarVersi = riwayat.map(item =>
+      "Versi " + item.versi +
+      " [" + item.status + "]\n" +
+      "Tanggal: " + (item.tanggalRevisi || "-") +
+      "\nCatatan: " + (item.catatan || "-") +
+      "\nOleh: " + (item.direvisiOleh || "-")
+    );
+
+    const pilihan = prompt(
+      "RIWAYAT REVISI SURAT TUGAS\n\n" +
+      daftarVersi.join("\n\n--------------------\n\n") +
+      "\n\nMasukkan nomor versi yang ingin dibuka."
+    );
+
+    if (pilihan === null || pilihan.trim() === "") return;
+
+    const versi = riwayat.find(
+      item => String(item.versi) === pilihan.trim()
+    );
+
+    if (!versi) {
+      alert("Nomor versi tidak ditemukan.");
+      return;
+    }
+
+    if (!versi.linkPdf) {
+      alert("Link PDF tidak tersedia.");
+      return;
+    }
+
+    window.open(versi.linkPdf, "_blank", "noopener");
+
+  } catch (error) {
+    alert("Gagal mengambil riwayat revisi:\n" + error.message);
+  }
+}
+
+/**
+ * Event listener Surat Tugas.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btnTambahSuratTugas")
+    ?.addEventListener("click", bukaModalSuratTugas);
+
+  document.getElementById("tutupModalTugas")
+    ?.addEventListener("click", tutupModalSuratTugas);
+
+  document.getElementById("batalSuratTugas")
+    ?.addEventListener("click", tutupModalSuratTugas);
+
+  document.getElementById("formSuratTugas")
+    ?.addEventListener("submit", prosesGenerateSuratTugas);
+
+  document.getElementById("cariSuratTugas")
+    ?.addEventListener("input", tampilkanTabelSuratTugas);
+
+  document.getElementById("filterTahunTugas")
+    ?.addEventListener("change", tampilkanTabelSuratTugas);
 });
