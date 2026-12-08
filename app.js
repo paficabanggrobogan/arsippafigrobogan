@@ -731,20 +731,49 @@ async function muatDashboard() {
 // KARTU STATISTIK
 // -----------------------------------------
 
+
 function tampilkanStatistikDashboard(data) {
   const statistik = data.statistik || {};
-
-  document.getElementById("totalSuratMasuk").textContent =
-    statistik.suratMasuk ?? 0;
-
-  document.getElementById("totalSuratKeluar").textContent =
-    statistik.suratKeluar ?? 0;
 
   document.getElementById("totalArsip").textContent =
     statistik.totalArsip ?? 0;
 
+  document.getElementById("totalArsipTahunIni").textContent =
+    statistik.arsipTahunIni ?? 0;
+
+  document.getElementById("totalJenisArsip").textContent =
+    statistik.jenisArsip ?? 0;
+
   document.getElementById("totalPengguna").textContent =
     statistik.pengguna ?? 0;
+
+  // Tampilkan rekap setiap jenis arsip.
+  const tbody = document.getElementById(
+    "tabelRekapJenisArsip"
+  );
+
+  const daftar = data.rekapJenis || [];
+
+  if (!tbody) return;
+
+  if (!daftar.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="empty-cell">
+          Belum ada data rekap arsip.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = daftar.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nama)}</td>
+      <td><strong>${Number(item.jumlah || 0)}</strong></td>
+    </tr>
+  `).join("");
 }
 
 
@@ -808,7 +837,6 @@ function tampilkanGrafikDashboard(data) {
 // -----------------------------------------
 // ARSIP SURAT TERBARU
 // -----------------------------------------
-
 function tampilkanArsipTerbaru(data) {
   const container = document.getElementById(
     "daftarArsipTerbaru"
@@ -817,7 +845,7 @@ function tampilkanArsipTerbaru(data) {
   if (!data.length) {
     container.innerHTML = `
       <div class="dashboard-empty">
-        Belum ada arsip surat masuk.
+        Belum ada arsip yang tercatat.
       </div>
     `;
     return;
@@ -825,20 +853,21 @@ function tampilkanArsipTerbaru(data) {
 
   container.innerHTML = data.map(item => `
     <div class="dashboard-list-item">
-      <div class="dashboard-list-icon">✉</div>
+      <div class="dashboard-list-icon">▤</div>
 
       <div class="dashboard-list-content">
         <strong>
-          ${escapeHTML(item.perihal || "Tanpa perihal")}
+          ${escapeHTML(item.perihal || item.jenis || "Dokumen")}
         </strong>
 
         <small>
-          ${escapeHTML(item.noAgenda || "-")}
-          · ${escapeHTML(item.pengirim || "-")}
+          ${escapeHTML(item.jenis || "-")}
+          · ${escapeHTML(item.nomorSurat || "-")}
         </small>
 
         <small>
-          Diterima: ${escapeHTML(item.tanggalDiterima || "-")}
+          ${escapeHTML(item.pengirim || "-")}
+          · ${escapeHTML(item.tanggalDiterima || "-")}
         </small>
       </div>
     </div>
