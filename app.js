@@ -20,6 +20,7 @@ const pageNames = {
   "surat-tugas": "Surat Tugas",
   "surat-keterangan": "Surat Keterangan",
   "surat-keputusan": "Surat Keputusan",
+  "peraturan-organisasi": "Peraturan Organisasi",
   pengguna: "Manajemen Pengguna",
   log: "Log Aktivitas"
 };
@@ -213,6 +214,10 @@ if (page === "surat-keterangan") {
 
 if (page === "surat-keputusan") {
   muatSuratKeputusan();
+}
+
+if (page === "peraturan-organisasi") {
+  muatPeraturanOrganisasi();
 }
    
   // Tutup sidebar pada tampilan HP
@@ -3015,3 +3020,238 @@ document.getElementById("tabelSK")
 
     arsipkanSK(tombol.dataset.id);
   });
+
+
+/* =========================================
+   MODUL ARSIP PERATURAN ORGANISASI
+========================================= */
+
+let daftarPO = [];
+
+async function apiPeraturanOrganisasi(payload) {
+  return await panggilAPIAutentikasi(payload);
+}
+
+async function muatPeraturanOrganisasi() {
+  const tbody = document.getElementById("tabelPO");
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="8">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiPeraturanOrganisasi({
+      action: "getPeraturanOrganisasi",
+      filter: {
+        keyword: document.getElementById("cariPO").value.trim(),
+        tahun: document.getElementById("filterTahunPO").value
+      }
+    });
+
+    daftarPO = Array.isArray(hasil) ? hasil : [];
+    isiFilterTahunPO();
+    tampilkanTabelPO();
+
+  } catch (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="8">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+  }
+}
+
+function isiFilterTahunPO() {
+  const select = document.getElementById("filterTahunPO");
+  const nilaiLama = select.value;
+
+  const tahun = [...new Set(
+    daftarPO.map(item => String(item.tahun || "")).filter(Boolean)
+  )].sort().reverse();
+
+  select.innerHTML =
+    '<option value="">Semua Tahun</option>' +
+    tahun.map(t =>
+      `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`
+    ).join("");
+
+  select.value = nilaiLama;
+}
+
+function tampilkanTabelPO() {
+  const tbody = document.getElementById("tabelPO");
+  const tahunIni = String(new Date().getFullYear());
+
+  document.getElementById("jumlahPO").textContent =
+    daftarPO.length;
+
+  document.getElementById("jumlahPOTahunIni").textContent =
+    daftarPO.filter(item => String(item.tahun) === tahunIni).length;
+
+  if (!daftarPO.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="8" class="text-center">Belum ada arsip Peraturan Organisasi.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = daftarPO.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nomorPO)}</td>
+      <td>${escapeHTML(item.ditetapkanOleh)}</td>
+      <td>${escapeHTML(item.tanggalPenetapan)}</td>
+      <td>${escapeHTML(item.tentang)}</td>
+      <td>${escapeHTML(item.keterangan || "-")}</td>
+      <td>
+        <a href="${escapeHTML(item.linkPdf)}"
+           target="_blank" rel="noopener">Lihat PDF</a>
+      </td>
+      <td>
+        <div class="aksi-surat">
+          <button class="btn-danger"
+            data-aksi="arsipkan-po"
+            data-id="${escapeHTML(item.idPO)}">
+            Arsipkan
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function bukaModalPO() {
+  document.getElementById("formPO").reset();
+  document.getElementById("pesanFormPO").textContent = "";
+  document.getElementById("modalPO").classList.remove("hidden");
+}
+
+function tutupModalPO() {
+  document.getElementById("modalPO").classList.add("hidden");
+}
+
+async function simpanArsipPO(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnSimpanPO");
+  const pesan = document.getElementById("pesanFormPO");
+  const file = document.getElementById("poFile").files[0];
+
+  if (!file) {
+    pesan.textContent = "Pilih dokumen PO terlebih dahulu.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (
+    !file.name.toLowerCase().endsWith(".pdf") ||
+    (file.type && file.type !== "application/pdf")
+  ) {
+    pesan.textContent = "Dokumen harus berformat PDF.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    pesan.textContent = "Ukuran PDF maksimal 10 MB.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+  pesan.textContent = "Mengunggah dokumen dan menyimpan arsip...";
+  pesan.style.color = "#1769aa";
+
+  try {
+    const data = {
+      nomorPO: document.getElementById("poNomor").value.trim(),
+      ditetapkanOleh: document.getElementById("poDitetapkan").value.trim(),
+      tanggalPenetapan: document.getElementById("poTanggal").value,
+      tentang: document.getElementById("poTentang").value.trim(),
+      keterangan: document.getElementById("poKeterangan").value.trim(),
+      file: {
+        name: file.name,
+        mimeType: file.type || "application/pdf",
+        base64: await fileKeBase64(file)
+      }
+    };
+
+    const hasil = await apiPeraturanOrganisasi({
+      action: "savePeraturanOrganisasi",
+      data: data
+    });
+
+    pesan.textContent = hasil.pesan || "Arsip PO berhasil disimpan.";
+    pesan.style.color = "#15803d";
+
+    await muatPeraturanOrganisasi();
+    setTimeout(tutupModalPO, 700);
+
+  } catch (error) {
+    pesan.textContent = error.message;
+    pesan.style.color = "#dc2626";
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Arsip PO";
+  }
+}
+
+async function arsipkanPO(idPO) {
+  const item = daftarPO.find(
+    x => String(x.idPO) === String(idPO)
+  );
+
+  if (!item) return;
+
+  const yakin = confirm(
+    "Arsipkan data Peraturan Organisasi berikut?\n\n" +
+    item.nomorPO + "\n" +
+    item.tentang +
+    "\n\nData akan dikeluarkan dari daftar arsip aktif. PDF tetap tersimpan di Google Drive."
+  );
+
+  if (!yakin) return;
+
+  try {
+    const hasil = await apiPeraturanOrganisasi({
+      action: "deletePeraturanOrganisasi",
+      idPO: idPO
+    });
+
+    alert(hasil.pesan || "Arsip PO berhasil diarsipkan.");
+    await muatPeraturanOrganisasi();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan PO: " + error.message);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btnTambahPO")
+    ?.addEventListener("click", bukaModalPO);
+
+  document.getElementById("tutupModalPO")
+    ?.addEventListener("click", tutupModalPO);
+
+  document.getElementById("batalPO")
+    ?.addEventListener("click", tutupModalPO);
+
+  document.getElementById("formPO")
+    ?.addEventListener("submit", simpanArsipPO);
+
+  document.getElementById("cariPO")
+    ?.addEventListener("input", muatPeraturanOrganisasi);
+
+  document.getElementById("filterTahunPO")
+    ?.addEventListener("change", muatPeraturanOrganisasi);
+
+  document.getElementById("tabelPO")
+    ?.addEventListener("click", event => {
+      const tombol = event.target.closest(
+        '[data-aksi="arsipkan-po"]'
+      );
+
+      if (!tombol) return;
+      arsipkanPO(tombol.dataset.id);
+    });
+});
