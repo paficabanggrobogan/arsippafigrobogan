@@ -1851,3 +1851,19 @@ form button:hover,
     width: 100%;
   }
 }
+
+
+/* Tombol Arsipkan Peraturan Organisasi
+   Disamakan dengan tombol Arsipkan Surat Keputusan */
+#page-peraturan-organisasi .aksi-surat button,
+#page-peraturan-organisasi .aksi-surat .btn-danger {
+  color: #b42318 !important;
+  background: #feecec !important;
+  border: 0;
+}
+
+#page-peraturan-organisasi .aksi-surat button:hover,
+#page-peraturan-organisasi .aksi-surat .btn-danger:hover {
+  color: #b42318 !important;
+  background: #fbd5d5 !important;
+}
