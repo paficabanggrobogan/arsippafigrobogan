@@ -1902,7 +1902,11 @@ button[data-aksi="arsip-pks"]:hover {
   color: #24364a;
 }
 
-#page-peraturan-organisasi .data-table td button,
+/* Tombol Arsipkan tetap tebal, tautan Lihat PDF normal */
+#page-peraturan-organisasi .data-table td button {
+  font-weight: 700 !important;
+}
+
 #page-peraturan-organisasi .data-table td a {
-  font-weight: 600 !important;
+  font-weight: 400 !important;
 }
