@@ -86,9 +86,18 @@
   ▤ Berita Acara
 </button>
 
+                <p class="nav-heading">AKUN</p>
+        <button class="nav-link" data-page="akun-saya">
+          ♙ Akun Saya
+        </button>
+
         <p class="nav-heading">PENGELOLAAN</p>
-        <button class="nav-link" data-page="pengguna">♙ Manajemen Pengguna</button>
-        <button class="nav-link" data-page="log">◷ Log Aktivitas</button>
+        <button class="nav-link" data-page="pengguna">
+          ♙ Manajemen Pengguna
+        </button>
+        <button class="nav-link" data-page="log">
+          ◷ Log Aktivitas
+        </button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -1920,6 +1929,127 @@
 
     </form>
   </div>
+</div>
+
+        
+<!-- =====================================
+     HALAMAN AKUN SAYA
+===================================== -->
+
+<div id="page-akun-saya" class="page-section hidden">
+
+  <div class="welcome">
+    <div>
+      <h1>Akun Saya</h1>
+      <p>Pengaturan keamanan akun pengguna PAFI Grobogan.</p>
+    </div>
+  </div>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Ganti Password</h2>
+        <p>Ganti password akun yang sedang digunakan.</p>
+      </div>
+    </div>
+
+    <form id="formGantiPassword" class="form-grid-surat">
+
+      <div>
+        <label>Password Lama</label>
+        <input
+          type="password"
+          id="passwordLama"
+          autocomplete="current-password"
+          required>
+      </div>
+
+      <div>
+        <label>Password Baru</label>
+        <input
+          type="password"
+          id="passwordBaru"
+          minlength="12"
+          autocomplete="new-password"
+          required>
+        <small>Minimal 12 karakter.</small>
+      </div>
+
+      <div>
+        <label>Konfirmasi Password Baru</label>
+        <input
+          type="password"
+          id="konfirmasiPassword"
+          minlength="12"
+          autocomplete="new-password"
+          required>
+      </div>
+
+      <div class="form-full">
+        <button type="submit" class="btn-primary">
+          Simpan Password
+        </button>
+      </div>
+
+      <p id="pesanGantiPassword" class="message"></p>
+
+    </form>
+  </article>
+
+
+  <!-- RESET PASSWORD KHUSUS SUPERADMIN DAN ADMIN -->
+
+  <article class="panel hidden" id="panelResetPassword">
+
+    <div class="panel-heading">
+      <div>
+        <h2>Reset Password Pengguna Bawahan</h2>
+        <p>
+          Pilih pengguna yang berada di bawah kewenangan akun Anda.
+        </p>
+      </div>
+    </div>
+
+    <form id="formResetPassword" class="form-grid-surat">
+
+      <div>
+        <label>Pengguna</label>
+        <select id="pilihPenggunaReset" required>
+          <option value="">Pilih pengguna</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Password Baru</label>
+        <input
+          type="password"
+          id="passwordResetBaru"
+          minlength="12"
+          autocomplete="new-password"
+          required>
+      </div>
+
+      <div>
+        <label>Konfirmasi Password Baru</label>
+        <input
+          type="password"
+          id="konfirmasiReset"
+          minlength="12"
+          autocomplete="new-password"
+          required>
+      </div>
+
+      <div class="form-full">
+        <button type="submit" class="btn-primary">
+          Reset Password
+        </button>
+      </div>
+
+      <p id="pesanResetPassword" class="message"></p>
+
+    </form>
+  </article>
+
 </div>
 
         <div id="page-generic" class="page-section hidden">
