@@ -1322,3 +1322,319 @@ form button:hover,
 #page-surat-tugas .aksi-surat .btn-danger:hover {
   background: #fbd5d5;
 }
+
+
+/* =========================================
+   PENYERAGAMAN DESAIN MODUL SURAT KETERANGAN
+   MENGIKUTI MODUL SURAT KELUAR DAN SURAT TUGAS
+========================================= */
+
+/* Header halaman */
+#page-surat-keterangan .surat-keluar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+#page-surat-keterangan .surat-keluar-header h2 {
+  font-size: 25px;
+  color: #24364a;
+  margin-bottom: 5px;
+}
+
+#page-surat-keterangan .surat-keluar-header p {
+  color: #78899a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#page-surat-keterangan .surat-keluar-header .btn {
+  margin: 0;
+  padding: 12px 18px;
+  white-space: nowrap;
+}
+
+/* Kartu statistik */
+#page-surat-keterangan .surat-keluar-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 280px));
+  gap: 18px;
+  margin-top: 0;
+  margin-bottom: 28px;
+}
+
+#page-surat-keterangan .surat-keluar-stats .stat-card {
+  min-height: 100px;
+  background: #ffffff;
+  border: 1px solid #dce7f0;
+  border-radius: 12px;
+  padding: 21px;
+}
+
+/* Panel daftar arsip */
+#page-surat-keterangan .content-card {
+  background: #ffffff;
+  border: 1px solid #dce7f0;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+#page-surat-keterangan .content-header {
+  margin-bottom: 20px;
+}
+
+#page-surat-keterangan .content-header h3 {
+  font-size: 18px;
+  color: #24364a;
+}
+
+#page-surat-keterangan .content-header p {
+  margin-top: 6px;
+  color: #78899a;
+  font-size: 13px;
+}
+
+/* Filter pencarian */
+#page-surat-keterangan .filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+#page-surat-keterangan .filter-bar input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid #dce7f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+#page-surat-keterangan .filter-bar select {
+  min-width: 140px;
+  padding: 10px 12px;
+  border: 1px solid #dce7f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* Tabel arsip */
+#page-surat-keterangan .data-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#page-surat-keterangan .data-table th {
+  background: #e8f2fb;
+  color: #164b73;
+  text-align: left;
+  padding: 13px 10px;
+  white-space: nowrap;
+}
+
+#page-surat-keterangan .data-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5edf4;
+  vertical-align: middle;
+}
+
+#page-surat-keterangan .data-table tr:hover td {
+  background: #f7faff;
+}
+
+/* Tombol aksi: Revisi, Riwayat, Arsipkan */
+#page-surat-keterangan .aksi-surat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 260px;
+}
+
+#page-surat-keterangan .aksi-surat button {
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .2s ease;
+}
+
+/* Revisi PDF - biru */
+#page-surat-keterangan .aksi-surat .btn-primary {
+  color: #ffffff;
+  background: #1769aa;
+}
+
+#page-surat-keterangan .aksi-surat .btn-primary:hover {
+  background: #124c7c;
+}
+
+/* Riwayat - abu-abu */
+#page-surat-keterangan .aksi-surat .btn-secondary {
+  color: #344054;
+  background: #e8eef5;
+}
+
+#page-surat-keterangan .aksi-surat .btn-secondary:hover {
+  background: #d8e2ed;
+}
+
+/* Arsipkan - merah */
+#page-surat-keterangan .aksi-surat .btn-danger {
+  color: #b42318;
+  background: #feecec;
+}
+
+#page-surat-keterangan .aksi-surat .btn-danger:hover {
+  background: #fbd5d5;
+}
+
+/* Modal Surat Keterangan */
+#modalSuratKeterangan .modal-surat-card {
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 15px 45px rgba(15, 35, 55, .20);
+}
+
+#modalSuratKeterangan .modal-surat-header {
+  padding-bottom: 17px;
+  border-bottom: 1px solid #e5edf4;
+  margin-bottom: 5px;
+}
+
+#modalSuratKeterangan .modal-surat-header h3 {
+  font-size: 20px;
+  color: #164b73;
+}
+
+#modalSuratKeterangan .modal-surat-header p {
+  margin-top: 6px;
+  color: #78899a;
+  font-size: 12px;
+}
+
+/* Form modal dua kolom */
+#modalSuratKeterangan .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+  padding: 20px 0;
+}
+
+#modalSuratKeterangan .form-group {
+  min-width: 0;
+}
+
+#modalSuratKeterangan .form-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#modalSuratKeterangan .form-group input,
+#modalSuratKeterangan .form-group select,
+#modalSuratKeterangan .form-group textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dce7f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #24364a;
+  font-size: 13px;
+}
+
+#modalSuratKeterangan .form-group input:focus,
+#modalSuratKeterangan .form-group select:focus,
+#modalSuratKeterangan .form-group textarea:focus {
+  outline: none;
+  border-color: #1769aa;
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, .10);
+}
+
+#modalSuratKeterangan .form-group small {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.5;
+  color: #78899a;
+}
+
+/* Tombol modal */
+#modalSuratKeterangan .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #e5edf4;
+}
+
+#modalSuratKeterangan .modal-footer button {
+  width: auto;
+  min-width: 120px;
+  margin: 0;
+  padding: 11px 18px;
+}
+
+/* Tampilan mobile */
+@media (max-width: 650px) {
+  #page-surat-keterangan .surat-keluar-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #page-surat-keterangan .surat-keluar-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #page-surat-keterangan .content-card {
+    padding: 16px;
+  }
+
+  #page-surat-keterangan .filter-bar {
+    flex-direction: column;
+  }
+
+  #page-surat-keterangan .filter-bar input,
+  #page-surat-keterangan .filter-bar select {
+    width: 100%;
+  }
+
+  #modalSuratKeterangan .modal-surat-card {
+    padding: 18px;
+  }
+
+  #modalSuratKeterangan .form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  #modalSuratKeterangan .form-full {
+    grid-column: auto;
+  }
+
+  #modalSuratKeterangan .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  #modalSuratKeterangan .modal-footer button {
+    width: 100%;
+  }
+}
