@@ -3286,8 +3286,12 @@ function formatTanggalPKS(tanggal) {
   });
 }
 
+
 async function muatPKS() {
   const tbody = document.getElementById("tabelPKS");
+
+  if (!tbody) return;
+
   tbody.innerHTML =
     '<tr><td colspan="9">Memuat data...</td></tr>';
 
@@ -3300,16 +3304,15 @@ async function muatPKS() {
       }
     });
 
-    if (!hasil.sukses) {
-      throw new Error(hasil.pesan || "Gagal memuat arsip PKS.");
-    }
-
-    daftarPKS = hasil.data || [];
+    // apiPKS sudah mengembalikan hasil.data dari API
+    daftarPKS = Array.isArray(hasil) ? hasil : [];
 
     isiFilterTahunPKS();
     tampilkanTabelPKS();
 
   } catch (error) {
+    console.error("Gagal memuat arsip PKS:", error);
+
     tbody.innerHTML =
       '<tr><td colspan="9">' +
       escapeHTML(error.message) +
@@ -3456,14 +3459,14 @@ async function simpanArsipPKS(event) {
       data: data
     });
 
-    if (!hasil.sukses || !hasil.data?.berhasil) {
-      throw new Error(
-        hasil.pesan || hasil.data?.pesan || "Gagal menyimpan arsip PKS."
-      );
-    }
+    if (!hasil || !hasil.berhasil) {
+  throw new Error(
+    hasil?.pesan || "Gagal menyimpan arsip PKS."
+  );
+}
 
     pesan.textContent =
-      hasil.data.pesan || "Arsip PKS berhasil disimpan.";
+  hasil.pesan || "Arsip PKS berhasil disimpan.";
 
     pesan.style.color = "#15803d";
 
@@ -3503,11 +3506,13 @@ async function arsipkanPKS(idPKS) {
       idPKS: idPKS
     });
 
-    if (!hasil.sukses) {
-      throw new Error(hasil.pesan || "Gagal mengarsipkan PKS.");
-    }
+    if (!hasil || !hasil.berhasil) {
+  throw new Error(
+    hasil?.pesan || "Gagal mengarsipkan PKS."
+  );
+}
 
-    alert(hasil.data?.pesan || "Arsip PKS berhasil diarsipkan.");
+alert(hasil.pesan || "Arsip PKS berhasil diarsipkan.");
 
     await muatPKS();
 
