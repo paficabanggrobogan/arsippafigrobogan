@@ -131,40 +131,72 @@
     </div>
   </div>
 
-  <!-- KARTU STATISTIK -->
-  <div class="stats-grid dashboard-stats">
-    <article class="stat-card">
-      <span class="stat-icon">✉</span>
-      <div>
-        <p>Surat Masuk Aktif</p>
-        <h2 id="totalSuratMasuk">0</h2>
-      </div>
-    </article>
+  
+<!-- KARTU RINGKASAN DASHBOARD -->
+<div class="stats-grid dashboard-stats">
 
-    <article class="stat-card">
-      <span class="stat-icon">➤</span>
-      <div>
-        <p>Surat Keluar</p>
-        <h2 id="totalSuratKeluar">0</h2>
-      </div>
-    </article>
+  <article class="stat-card">
+    <span class="stat-icon">▤</span>
+    <div>
+      <p>Total Arsip Aktif</p>
+      <h2 id="totalArsip">0</h2>
+    </div>
+  </article>
 
-    <article class="stat-card">
-      <span class="stat-icon">▤</span>
-      <div>
-        <p>Total Arsip</p>
-        <h2 id="totalArsip">0</h2>
-      </div>
-    </article>
+  <article class="stat-card">
+    <span class="stat-icon">▣</span>
+    <div>
+      <p>Arsip Tahun Ini</p>
+      <h2 id="totalArsipTahunIni">0</h2>
+    </div>
+  </article>
 
-    <article class="stat-card">
-      <span class="stat-icon">♙</span>
-      <div>
-        <p>Pengguna Aktif</p>
-        <h2 id="totalPengguna">0</h2>
-      </div>
-    </article>
+  <article class="stat-card">
+    <span class="stat-icon">▤</span>
+    <div>
+      <p>Jenis Arsip</p>
+      <h2 id="totalJenisArsip">0</h2>
+    </div>
+  </article>
+
+  <article class="stat-card">
+    <span class="stat-icon">♙</span>
+    <div>
+      <p>Pengguna Aktif</p>
+      <h2 id="totalPengguna">0</h2>
+    </div>
+  </article>
+
+</div>
+
+<!-- REKAP PER JENIS ARSIP -->
+<article class="panel dashboard-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Rekapitulasi Arsip</h2>
+      <p>Jumlah dokumen aktif berdasarkan jenis arsip.</p>
+    </div>
   </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Jenis Arsip</th>
+          <th>Jumlah Arsip Aktif</th>
+        </tr>
+      </thead>
+      <tbody id="tabelRekapJenisArsip">
+        <tr>
+          <td colspan="3" class="empty-cell">
+            Memuat rekap arsip...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
 
   <!-- GRAFIK SURAT -->
   <article class="panel dashboard-panel">
@@ -184,9 +216,9 @@
     </div>
 
     <div class="grafik-legend">
-      <span><i class="legend-masuk"></i> Surat Masuk</span>
-      <span><i class="legend-keluar"></i> Surat Keluar</span>
-    </div>
+  <span><i class="legend-masuk"></i> Surat Masuk</span>
+  <span><i class="legend-keluar"></i> Arsip Lainnya</span>
+</div>
   </article>
 
   <!-- ARSIP DAN AKTIVITAS -->
@@ -196,7 +228,7 @@
       <div class="panel-heading">
         <div>
           <h2>Arsip Surat Terbaru</h2>
-          <p>Lima surat masuk terakhir yang tercatat.</p>
+          <p>Dokumen terbaru dari seluruh jenis arsip.</p>
         </div>
         <button type="button" class="text-button" data-dashboard-page="surat-masuk">
           Lihat semua
