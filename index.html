@@ -78,6 +78,7 @@
         <button class="nav-link" data-page="surat-tugas">▤ Surat Tugas</button>
         <button class="nav-link" data-page="surat-keterangan">▤ Surat Keterangan</button>
         <button class="nav-link" data-page="surat-keputusan">▤ Surat Keputusan</button>
+        <button class="nav-link" data-page="peraturan-organisasi">▤ Peraturan Organisasi</button>
 
         <p class="nav-heading">PENGELOLAAN</p>
         <button class="nav-link" data-page="pengguna">♙ Manajemen Pengguna</button>
@@ -1357,6 +1358,141 @@
       </div>
     </form>
 
+  </div>
+</div>
+
+
+<!-- HALAMAN ARSIP PERATURAN ORGANISASI -->
+<section id="page-peraturan-organisasi" class="page-section hidden">
+
+  <div class="page-header surat-keluar-header">
+    <div>
+      <h2>Arsip Peraturan Organisasi</h2>
+      <p>Pengelolaan dan pengarsipan Peraturan Organisasi PAFI.</p>
+    </div>
+    <button class="btn btn-primary" id="btnTambahPO">
+      + Tambah Arsip PO
+    </button>
+  </div>
+
+  <div class="stats-grid surat-keluar-stats">
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Total Arsip PO</span>
+        <h3 id="jumlahPO">0</h3>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>PO Tahun Ini</span>
+        <h3 id="jumlahPOTahunIni">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-header">
+      <div>
+        <h3>Daftar Arsip Peraturan Organisasi</h3>
+        <p>Daftar Peraturan Organisasi yang telah ditetapkan oleh organisasi.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="cariPO"
+        placeholder="Cari nomor PO, penetap, atau tentang...">
+
+      <select id="filterTahunPO">
+        <option value="">Semua Tahun</option>
+      </select>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor PO</th>
+            <th>Ditetapkan Oleh</th>
+            <th>Tanggal</th>
+            <th>Tentang</th>
+            <th>Keterangan</th>
+            <th>Dokumen</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPO">
+          <tr>
+            <td colspan="8" class="text-center">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL TAMBAH ARSIP PO -->
+<div id="modalPO" class="modal-surat hidden">
+  <div class="modal-surat-card modal-large">
+
+    <div class="modal-surat-header">
+      <div>
+        <h3>Tambah Arsip Peraturan Organisasi</h3>
+        <p>Masukkan data sesuai dokumen PO asli dan unggah PDF.</p>
+      </div>
+      <button type="button" class="btn-close" id="tutupModalPO">&times;</button>
+    </div>
+
+    <form id="formPO">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="poNomor">Nomor PO *</label>
+          <input type="text" id="poNomor"
+            placeholder="Contoh: 106/PO/PP-PAFI/VI/2022" required>
+        </div>
+
+        <div class="form-group">
+          <label for="poTanggal">Tanggal Penetapan *</label>
+          <input type="date" id="poTanggal" required>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="poDitetapkan">Ditetapkan Oleh *</label>
+          <input type="text" id="poDitetapkan"
+            placeholder="Contoh: Labuhan Bajo" required>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="poTentang">Tentang *</label>
+          <textarea id="poTentang" rows="3"
+            placeholder="Judul atau pokok pengaturan PO" required></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="poKeterangan">Keterangan</label>
+          <textarea id="poKeterangan" rows="2"
+            placeholder="Keterangan tambahan (opsional)"></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="poFile">Dokumen PO (PDF, maksimal 10 MB) *</label>
+          <input type="file" id="poFile"
+            accept="application/pdf,.pdf" required>
+          <small>Unggah dokumen Peraturan Organisasi yang telah ditetapkan.</small>
+        </div>
+
+      </div>
+
+      <p id="pesanFormPO" class="message"></p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="batalPO">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSimpanPO">
+          Simpan Arsip PO
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
