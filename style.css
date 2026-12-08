@@ -1729,17 +1729,14 @@ form button:hover,
   cursor: pointer;
 }
 
-
-/* ARSIPKAN - BIRU MUDA, SAMA DENGAN PERATURAN ORGANISASI */
 #page-surat-keputusan .aksi-surat .btn-danger {
-  color: #1769aa;
-  background: #e8f2fb;
+  color: #b42318;
+  background: #feecec;
 }
 
 #page-surat-keputusan .aksi-surat .btn-danger:hover {
-  background: #d6e9f8;
+  background: #fbd5d5;
 }
-
 
 #modalSK .modal-surat-card {
   width: 100%;
