@@ -2562,7 +2562,7 @@ async function prosesGenerateSuratKeterangan(event) {
     const data = {
       tanggalSurat: document.getElementById("sketTanggalSurat").value,
       tujuan: document.getElementById("sketNama").value.trim(),
-      uraianKeterangan: document.getElementById("sketCatatan").value.trim(),
+      uraianKeterangan: document.getElementById("sketUraian").value.trim(),
       keterangan: document.getElementById("sketCatatan").value.trim(),
       linkGoogleDocs: linkGoogleDocs,
       diinputOleh: pengguna.nama || pengguna.email || "Pengguna aplikasi"
