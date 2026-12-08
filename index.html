@@ -1181,7 +1181,185 @@
     </form>
   </div>
 </div>
-        
+
+
+<!-- HALAMAN ARSIP SURAT KEPUTUSAN -->
+<section id="page-surat-keputusan" class="page-section hidden">
+
+  <div class="page-header surat-keluar-header">
+    <div>
+      <h2>Arsip Surat Keputusan</h2>
+      <p>Pengelolaan dan pengarsipan Surat Keputusan PAFI Kabupaten Grobogan.</p>
+    </div>
+
+    <button class="btn btn-primary" id="btnTambahSK">
+      + Tambah Arsip SK
+    </button>
+  </div>
+
+  <div class="stats-grid surat-keluar-stats">
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Total Arsip SK</span>
+        <h3 id="jumlahSK">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>SK Tahun Ini</span>
+        <h3 id="jumlahSKTahunIni">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-header">
+      <div>
+        <h3>Daftar Arsip Surat Keputusan</h3>
+        <p>Daftar Surat Keputusan yang telah diterbitkan oleh PC, PD, maupun PP.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input
+        type="search"
+        id="cariSK"
+        placeholder="Cari nomor SK, penerbit, atau tentang..."
+      >
+
+      <select id="filterTahunSK">
+        <option value="">Semua Tahun</option>
+      </select>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor SK</th>
+            <th>Tanggal</th>
+            <th>Penerbit SK</th>
+            <th>Tentang</th>
+            <th>Keterangan</th>
+            <th>Dokumen</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="tabelSK">
+          <tr>
+            <td colspan="8" class="text-center">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- MODAL TAMBAH ARSIP SK -->
+<div id="modalSK" class="modal-surat hidden">
+  <div class="modal-surat-card modal-large">
+
+    <div class="modal-surat-header">
+      <div>
+        <h3>Tambah Arsip Surat Keputusan</h3>
+        <p>Masukkan identitas sesuai dokumen SK asli dan unggah file PDF.</p>
+      </div>
+
+      <button type="button" class="btn-close" id="tutupModalSK">
+        &times;
+      </button>
+    </div>
+
+    <form id="formSK">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="skNomor">Nomor SK *</label>
+          <input
+            type="text"
+            id="skNomor"
+            placeholder="Contoh: 01.001/PAFI-JTG/SK/VIII/2025"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="skTanggal">Tanggal SK *</label>
+          <input type="date" id="skTanggal" required>
+        </div>
+
+        <div class="form-group">
+          <label for="skPenerbit">Penerbit SK *</label>
+          <select id="skPenerbit" required>
+            <option value="">Pilih penerbit</option>
+            <option value="PC PAFI Grobogan">PC PAFI Grobogan</option>
+            <option value="PD PAFI Jawa Tengah">PD PAFI Jawa Tengah</option>
+            <option value="PP PAFI">PP PAFI</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group form-full" id="skPenerbitLainnyaGroup" style="display:none">
+          <label for="skPenerbitLainnya">Nama Penerbit SK *</label>
+          <input
+            type="text"
+            id="skPenerbitLainnya"
+            placeholder="Tuliskan nama penerbit"
+          >
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skTentang">Tentang *</label>
+          <textarea
+            id="skTentang"
+            rows="3"
+            placeholder="Contoh: Susunan Pengurus Cabang PAFI Kabupaten Grobogan"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skKeterangan">Keterangan</label>
+          <textarea
+            id="skKeterangan"
+            rows="2"
+            placeholder="Contoh: Berlaku sampai dengan Agustus 2030"
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="skFile">Dokumen SK (PDF, maksimal 10 MB) *</label>
+          <input
+            type="file"
+            id="skFile"
+            accept="application/pdf,.pdf"
+            required
+          >
+          <small>Unggah dokumen SK yang sudah diterbitkan. File akan disimpan di Google Drive.</small>
+        </div>
+
+      </div>
+
+      <p id="pesanFormSK" class="message"></p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="batalSK">
+          Batal
+        </button>
+
+        <button type="submit" class="btn btn-primary" id="btnSimpanSK">
+          Simpan Arsip SK
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
         <div id="page-generic" class="page-section hidden">
           <article class="panel">
             <div class="panel-heading">
