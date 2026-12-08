@@ -1890,3 +1890,19 @@ button[data-aksi="arsip-pks"]:hover {
   color: #b42318 !important;
 }
 
+
+/* MEMPERTEBAL FONT TABEL PERATURAN ORGANISASI */
+#page-peraturan-organisasi .data-table th {
+  font-weight: 700 !important;
+  color: #164b73;
+}
+
+#page-peraturan-organisasi .data-table td {
+  font-weight: 500 !important;
+  color: #24364a;
+}
+
+#page-peraturan-organisasi .data-table td button,
+#page-peraturan-organisasi .data-table td a {
+  font-weight: 600 !important;
+}
