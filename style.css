@@ -1870,27 +1870,23 @@ form button:hover,
 
 
 
-/* =========================================
-   TOMBOL ARSIPKAN - PERJANJIAN KERJA SAMA
-========================================= */
 
-#page-perjanjian-kerjasama button {
-  /* Tidak mengubah tombol lainnya */
-}
-
-#page-perjanjian-kerjasama .btn-danger,
-#page-perjanjian-kerjasama button.btn-danger,
-#page-perjanjian-kerjasama .aksi-surat button {
-  background-color: #feecec !important;
+/* TOMBOL ARSIPKAN PERJANJIAN KERJA SAMA */
+#page-perjanjian-kerjasama
+button[data-aksi="arsip-pks"] {
   background: #feecec !important;
   color: #b42318 !important;
   border: 0 !important;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-#page-perjanjian-kerjasama .btn-danger:hover,
-#page-perjanjian-kerjasama button.btn-danger:hover,
-#page-perjanjian-kerjasama .aksi-surat button:hover {
-  background-color: #fbd5d5 !important;
+#page-perjanjian-kerjasama
+button[data-aksi="arsip-pks"]:hover {
   background: #fbd5d5 !important;
   color: #b42318 !important;
 }
+
