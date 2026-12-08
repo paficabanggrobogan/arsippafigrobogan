@@ -21,6 +21,7 @@ const pageNames = {
   "surat-keterangan": "Surat Keterangan",
   "surat-keputusan": "Surat Keputusan",
   "peraturan-organisasi": "Peraturan Organisasi",
+  "perjanjian-kerjasama": "Perjanjian Kerja Sama",
   pengguna: "Manajemen Pengguna",
   log: "Log Aktivitas"
 };
@@ -218,6 +219,10 @@ if (page === "surat-keputusan") {
 
 if (page === "peraturan-organisasi") {
   muatPeraturanOrganisasi();
+}
+
+if (page === "perjanjian-kerjasama") {
+  muatPKS();
 }
    
   // Tutup sidebar pada tampilan HP
@@ -3255,3 +3260,289 @@ document.addEventListener("DOMContentLoaded", () => {
       arsipkanPO(tombol.dataset.id);
     });
 });
+
+
+/* =========================================
+   FRONTEND ARSIP PERJANJIAN KERJASAMA
+========================================= */
+
+let daftarPKS = [];
+
+async function apiPKS(payload) {
+  return await panggilAPIAutentikasi(payload);
+}
+
+function formatTanggalPKS(tanggal) {
+  if (!tanggal) return "-";
+
+  const d = new Date(tanggal + "T00:00:00");
+
+  if (isNaN(d.getTime())) return tanggal;
+
+  return d.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+async function muatPKS() {
+  const tbody = document.getElementById("tabelPKS");
+  tbody.innerHTML =
+    '<tr><td colspan="9">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiPKS({
+      action: "getPerjanjianKerjasama",
+      filter: {
+        keyword: document.getElementById("cariPKS").value.trim(),
+        tahun: document.getElementById("filterTahunPKS").value
+      }
+    });
+
+    if (!hasil.sukses) {
+      throw new Error(hasil.pesan || "Gagal memuat arsip PKS.");
+    }
+
+    daftarPKS = hasil.data || [];
+
+    isiFilterTahunPKS();
+    tampilkanTabelPKS();
+
+  } catch (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="9">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+  }
+}
+
+function isiFilterTahunPKS() {
+  const select = document.getElementById("filterTahunPKS");
+  const nilaiLama = select.value;
+
+  const tahun = [...new Set(
+    daftarPKS.map(item => String(item.tahun || ""))
+      .filter(Boolean)
+  )].sort().reverse();
+
+  select.innerHTML =
+    '<option value="">Semua Tahun</option>' +
+    tahun.map(t =>
+      `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`
+    ).join("");
+
+  select.value = nilaiLama;
+}
+
+function tampilkanTabelPKS() {
+  const tbody = document.getElementById("tabelPKS");
+  const tahunIni = String(new Date().getFullYear());
+
+  document.getElementById("jumlahPKS").textContent =
+    daftarPKS.length;
+
+  document.getElementById("jumlahPKSTahun").textContent =
+    daftarPKS.filter(item => item.tahun === tahunIni).length;
+
+  if (!daftarPKS.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="9" class="text-center">Belum ada arsip perjanjian kerja sama.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = daftarPKS.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nomorPksPafi || "-")}</td>
+      <td>${escapeHTML(item.nomorPksMitra || "-")}</td>
+      <td>${formatTanggalPKS(item.tanggalPks)}</td>
+      <td>${escapeHTML(item.namaMitra || "-")}</td>
+      <td>${escapeHTML(item.tentang || "-")}</td>
+      <td>${formatTanggalPKS(item.tanggalBerakhir)}</td>
+      <td>
+        <a href="${escapeHTML(item.linkPdf || "#")}"
+           target="_blank" rel="noopener">
+          Lihat PDF
+        </a>
+      </td>
+      <td>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-aksi="arsip-pks"
+          data-id="${escapeHTML(item.idPKS)}">
+          Arsipkan
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function bukaModalPKS() {
+  document.getElementById("formPKS").reset();
+  document.getElementById("pesanFormPKS").textContent = "";
+  document.getElementById("modalPKS").classList.remove("hidden");
+}
+
+function tutupModalPKS() {
+  document.getElementById("modalPKS").classList.add("hidden");
+}
+
+function bacaFilePKS(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const hasil = String(reader.result || "");
+      resolve(hasil.split(",")[1]);
+    };
+
+    reader.onerror = () => reject(
+      new Error("Gagal membaca file PDF.")
+    );
+
+    reader.readAsDataURL(file);
+  });
+}
+
+async function simpanArsipPKS(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnSimpanPKS");
+  const pesan = document.getElementById("pesanFormPKS");
+  const file = document.getElementById("pksFile").files[0];
+
+  if (!file) {
+    pesan.textContent = "Pilih dokumen PDF terlebih dahulu.";
+    return;
+  }
+
+  if (file.type !== "application/pdf") {
+    pesan.textContent = "File harus berformat PDF.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    pesan.textContent = "Ukuran PDF maksimal 10 MB.";
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+  pesan.textContent = "Mengunggah dokumen dan menyimpan data...";
+
+  try {
+    const base64 = await bacaFilePKS(file);
+
+    const data = {
+      nomorPksPafi: document.getElementById("pksNomorPafi").value.trim(),
+      nomorPksMitra: document.getElementById("pksNomorMitra").value.trim(),
+      tanggalPks: document.getElementById("pksTanggal").value,
+      namaMitra: document.getElementById("pksMitra").value.trim(),
+      tanggalMulai: document.getElementById("pksMulai").value,
+      tanggalBerakhir: document.getElementById("pksBerakhir").value,
+      tentang: document.getElementById("pksTentang").value.trim(),
+      keterangan: document.getElementById("pksKeterangan").value.trim(),
+      file: {
+        nama: file.name,
+        mimeType: file.type,
+        base64: base64
+      }
+    };
+
+    const hasil = await apiPKS({
+      action: "savePerjanjianKerjasama",
+      data: data
+    });
+
+    if (!hasil.sukses || !hasil.data?.berhasil) {
+      throw new Error(
+        hasil.pesan || hasil.data?.pesan || "Gagal menyimpan arsip PKS."
+      );
+    }
+
+    pesan.textContent =
+      hasil.data.pesan || "Arsip PKS berhasil disimpan.";
+
+    pesan.style.color = "#15803d";
+
+    await muatPKS();
+
+    setTimeout(tutupModalPKS, 700);
+
+  } catch (error) {
+    pesan.textContent = error.message;
+    pesan.style.color = "#dc2626";
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Arsip PKS";
+  }
+}
+
+async function arsipkanPKS(idPKS) {
+  const item = daftarPKS.find(
+    x => String(x.idPKS) === String(idPKS)
+  );
+
+  if (!item) return;
+
+  const yakin = confirm(
+    "Arsipkan perjanjian kerja sama ini?\n\n" +
+    item.namaMitra +
+    "\n" + item.nomorPksPafi +
+    "\n\nPDF tetap tersimpan di Google Drive."
+  );
+
+  if (!yakin) return;
+
+  try {
+    const hasil = await apiPKS({
+      action: "deletePerjanjianKerjasama",
+      idPKS: idPKS
+    });
+
+    if (!hasil.sukses) {
+      throw new Error(hasil.pesan || "Gagal mengarsipkan PKS.");
+    }
+
+    alert(hasil.data?.pesan || "Arsip PKS berhasil diarsipkan.");
+
+    await muatPKS();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan PKS: " + error.message);
+  }
+}
+
+/* EVENT LISTENER MODUL PKS */
+
+document.getElementById("btnTambahPKS")
+  ?.addEventListener("click", bukaModalPKS);
+
+document.getElementById("tutupModalPKS")
+  ?.addEventListener("click", tutupModalPKS);
+
+document.getElementById("batalPKS")
+  ?.addEventListener("click", tutupModalPKS);
+
+document.getElementById("formPKS")
+  ?.addEventListener("submit", simpanArsipPKS);
+
+document.getElementById("cariPKS")
+  ?.addEventListener("input", tampilkanTabelPKS);
+
+document.getElementById("filterTahunPKS")
+  ?.addEventListener("change", tampilkanTabelPKS);
+
+document.getElementById("tabelPKS")
+  ?.addEventListener("click", event => {
+    const tombol = event.target.closest(
+      '[data-aksi="arsip-pks"]'
+    );
+
+    if (!tombol) return;
+
+    arsipkanPKS(tombol.dataset.id);
+  });
