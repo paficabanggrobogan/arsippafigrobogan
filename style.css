@@ -1910,3 +1910,29 @@ button[data-aksi="arsip-pks"]:hover {
 #page-peraturan-organisasi .data-table td a {
   font-weight: 400 !important;
 }
+
+
+/* =========================================
+   TOMBOL AKSI BERITA ACARA
+   Mengikuti gaya modul arsip lainnya
+========================================= */
+
+#page-berita-acara .data-table td .btn-secondary {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 14px;
+  background: #e8f2fb;
+  color: #1769aa;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#page-berita-acara .data-table td .btn-secondary:hover {
+  background: #d5e9f8;
+}
+
+#page-berita-acara .data-table td a {
+  font-weight: 400;
+}
