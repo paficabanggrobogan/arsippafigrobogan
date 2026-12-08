@@ -22,6 +22,7 @@ const pageNames = {
   "surat-keputusan": "Surat Keputusan",
   "peraturan-organisasi": "Peraturan Organisasi",
   "perjanjian-kerjasama": "Perjanjian Kerja Sama",
+  "berita-acara": "Berita Acara",
   pengguna: "Manajemen Pengguna",
   log: "Log Aktivitas"
 };
@@ -224,7 +225,10 @@ if (page === "peraturan-organisasi") {
 if (page === "perjanjian-kerjasama") {
   muatPKS();
 }
-   
+
+   if (page === "berita-acara") {
+  muatBeritaAcara();
+}
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -3550,4 +3554,384 @@ document.getElementById("tabelPKS")
     if (!tombol) return;
 
     arsipkanPKS(tombol.dataset.id);
+  });
+
+
+/* =========================================
+   FRONTEND ARSIP BERITA ACARA
+========================================= */
+
+let daftarBeritaAcara = [];
+
+async function apiBeritaAcara(payload) {
+  return await panggilAPIAutentikasi(payload);
+}
+
+function formatTanggalBA(tanggal) {
+  if (!tanggal) return "-";
+
+  const bagian = String(tanggal).split("-");
+  if (bagian.length !== 3) return tanggal;
+
+  return bagian[2] + "-" + bagian[1] + "-" + bagian[0];
+}
+
+function bacaFileBA(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const hasil = String(reader.result || "");
+      resolve(hasil.split(",")[1]);
+    };
+
+    reader.onerror = () => reject(
+      new Error("Gagal membaca file: " + file.name)
+    );
+
+    reader.readAsDataURL(file);
+  });
+}
+
+async function muatBeritaAcara() {
+  const tbody = document.getElementById("tabelBA");
+
+  if (!tbody) return;
+
+  tbody.innerHTML =
+    '<tr><td colspan="9" class="text-center">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiBeritaAcara({
+      action: "getBeritaAcara",
+      filter: {
+        keyword: document.getElementById("cariBA").value.trim(),
+        tahun: document.getElementById("filterTahunBA").value
+      }
+    });
+
+    daftarBeritaAcara = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunBA();
+    tampilkanTabelBA();
+
+  } catch (error) {
+    console.error("Gagal memuat Berita Acara:", error);
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9" class="text-center">
+          Gagal memuat data: ${escapeHTML(error.message)}
+        </td>
+      </tr>
+    `;
+  }
+}
+
+function isiFilterTahunBA() {
+  const select = document.getElementById("filterTahunBA");
+  const nilaiLama = select.value;
+
+  const tahun = [
+    ...new Set(
+      daftarBeritaAcara
+        .map(item => String(item.tahun || ""))
+        .filter(Boolean)
+    )
+  ].sort().reverse();
+
+  select.innerHTML =
+    '<option value="">Semua Tahun</option>' +
+    tahun.map(t => `
+      <option value="${escapeHTML(t)}">${escapeHTML(t)}</option>
+    `).join("");
+
+  select.value = nilaiLama;
+}
+
+function tampilkanTabelBA() {
+  const tbody = document.getElementById("tabelBA");
+  const keyword = document.getElementById("cariBA")
+    .value.trim().toLowerCase();
+  const tahun = document.getElementById("filterTahunBA").value;
+
+  const hasil = daftarBeritaAcara.filter(item => {
+    const cocokTahun = !tahun || item.tahun === tahun;
+
+    const teks = [
+      item.namaKegiatan,
+      item.tempat,
+      item.uraian,
+      item.hasilKegiatan,
+      item.keterangan
+    ].join(" ").toLowerCase();
+
+    return cocokTahun && teks.includes(keyword);
+  });
+
+  const tahunIni = String(new Date().getFullYear());
+
+  document.getElementById("jumlahBA").textContent =
+    daftarBeritaAcara.length;
+
+  document.getElementById("jumlahBATahun").textContent =
+    daftarBeritaAcara.filter(item => item.tahun === tahunIni).length;
+
+  if (!hasil.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9" class="text-center">
+          Belum ada arsip Berita Acara.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = hasil.map((item, index) => {
+    const foto = Array.isArray(item.linkFoto) ? item.linkFoto : [];
+
+    const tautanFoto = foto.length
+      ? foto.map((url, i) => `
+          <a href="${escapeHTML(url)}"
+             target="_blank" rel="noopener">
+            Foto ${i + 1}
+          </a>
+        `).join("<br>")
+      : "-";
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${formatTanggalBA(item.tanggal)}</td>
+        <td>${escapeHTML(item.namaKegiatan || "-")}</td>
+        <td>${escapeHTML(item.waktu || "-")}</td>
+        <td>${escapeHTML(item.tempat || "-")}</td>
+        <td>${escapeHTML(item.hasilKegiatan || "-")}</td>
+
+        <td>
+          ${
+            item.linkPdf
+              ? `<a href="${escapeHTML(item.linkPdf)}"
+                   target="_blank" rel="noopener">Lihat PDF</a>`
+              : "-"
+          }
+        </td>
+
+        <td>${tautanFoto}</td>
+
+        <td>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-aksi="arsip-ba"
+            data-id="${escapeHTML(item.idBA)}">
+            Arsipkan
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function bukaModalBA() {
+  document.getElementById("formBA").reset();
+  document.getElementById("pesanFormBA").textContent = "";
+  document.getElementById("pesanFormBA").style.color = "";
+
+  document.getElementById("baTanggal").value = tanggalHariIni();
+
+  document.getElementById("modalBA").classList.remove("hidden");
+}
+
+function tutupModalBA() {
+  document.getElementById("modalBA").classList.add("hidden");
+}
+
+async function simpanArsipBA(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnSimpanBA");
+  const pesan = document.getElementById("pesanFormBA");
+
+  const pdf = document.getElementById("baPdf").files[0];
+  const daftarFoto = Array.from(
+    document.getElementById("baFoto").files
+  );
+
+  if (!pdf) {
+    pesan.textContent = "Pilih dokumen Berita Acara PDF terlebih dahulu.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (pdf.type !== "application/pdf") {
+    pesan.textContent = "Dokumen Berita Acara harus berformat PDF.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (daftarFoto.length > 10) {
+    pesan.textContent = "Maksimal 10 foto dokumentasi.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  const tipeFotoDiizinkan = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  for (const foto of daftarFoto) {
+    if (!tipeFotoDiizinkan.includes(foto.type)) {
+      pesan.textContent =
+        "Foto hanya boleh berformat JPG, PNG, atau WEBP.";
+      pesan.style.color = "#dc2626";
+      return;
+    }
+  }
+
+  const totalUkuran = pdf.size +
+    daftarFoto.reduce((total, foto) => total + foto.size, 0);
+
+  if (totalUkuran > 10 * 1024 * 1024) {
+    pesan.textContent =
+      "Total ukuran PDF dan seluruh foto maksimal 10 MB.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+  pesan.textContent = "Mengunggah dokumen dan foto dokumentasi...";
+  pesan.style.color = "#1769aa";
+
+  try {
+    const pdfBase64 = await bacaFileBA(pdf);
+
+    const fotoData = [];
+
+    for (const foto of daftarFoto) {
+      fotoData.push({
+        nama: foto.name,
+        mimeType: foto.type,
+        base64: await bacaFileBA(foto)
+      });
+    }
+
+    const data = {
+      tanggal: document.getElementById("baTanggal").value,
+      waktu: document.getElementById("baWaktu").value.trim(),
+      namaKegiatan: document.getElementById("baNamaKegiatan").value.trim(),
+      tempat: document.getElementById("baTempat").value.trim(),
+      uraian: document.getElementById("baUraian").value.trim(),
+      hasilKegiatan: document.getElementById("baHasil").value.trim(),
+      keterangan: document.getElementById("baKeterangan").value.trim(),
+
+      pdf: {
+        nama: pdf.name,
+        mimeType: pdf.type,
+        base64: pdfBase64
+      },
+
+      foto: fotoData
+    };
+
+    const hasil = await apiBeritaAcara({
+      action: "saveBeritaAcara",
+      data: data
+    });
+
+    if (!hasil || !hasil.berhasil) {
+      throw new Error(
+        hasil?.pesan || "Gagal menyimpan Berita Acara."
+      );
+    }
+
+    pesan.textContent =
+      hasil.pesan || "Berita Acara berhasil disimpan.";
+
+    pesan.style.color = "#15803d";
+
+    await muatBeritaAcara();
+
+    setTimeout(tutupModalBA, 700);
+
+  } catch (error) {
+    console.error("Gagal menyimpan Berita Acara:", error);
+    pesan.textContent = error.message;
+    pesan.style.color = "#dc2626";
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Arsip Berita Acara";
+  }
+}
+
+async function arsipkanBA(idBA) {
+  const item = daftarBeritaAcara.find(
+    x => String(x.idBA) === String(idBA)
+  );
+
+  if (!item) return;
+
+  const yakin = confirm(
+    "Arsipkan Berita Acara ini?\n\n" +
+    item.namaKegiatan +
+    "\n\nDokumen PDF dan foto tetap tersimpan di Google Drive."
+  );
+
+  if (!yakin) return;
+
+  try {
+    const hasil = await apiBeritaAcara({
+      action: "deleteBeritaAcara",
+      idBA: idBA
+    });
+
+    if (!hasil || !hasil.berhasil) {
+      throw new Error(
+        hasil?.pesan || "Gagal mengarsipkan Berita Acara."
+      );
+    }
+
+    alert(hasil.pesan || "Berita Acara berhasil diarsipkan.");
+
+    await muatBeritaAcara();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan Berita Acara: " + error.message);
+  }
+}
+
+/* EVENT LISTENER MODUL BERITA ACARA */
+
+document.getElementById("btnTambahBA")
+  ?.addEventListener("click", bukaModalBA);
+
+document.getElementById("tutupModalBA")
+  ?.addEventListener("click", tutupModalBA);
+
+document.getElementById("batalBA")
+  ?.addEventListener("click", tutupModalBA);
+
+document.getElementById("formBA")
+  ?.addEventListener("submit", simpanArsipBA);
+
+document.getElementById("cariBA")
+  ?.addEventListener("input", tampilkanTabelBA);
+
+document.getElementById("filterTahunBA")
+  ?.addEventListener("change", tampilkanTabelBA);
+
+document.getElementById("tabelBA")
+  ?.addEventListener("click", event => {
+    const tombol = event.target.closest(
+      '[data-aksi="arsip-ba"]'
+    );
+
+    if (!tombol) return;
+
+    arsipkanBA(tombol.dataset.id);
   });
