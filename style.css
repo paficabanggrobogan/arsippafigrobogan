@@ -1867,3 +1867,22 @@ form button:hover,
   color: #b42318 !important;
   background: #fbd5d5 !important;
 }
+
+
+/* =========================================
+   TOMBOL ARSIPKAN PERJANJIAN KERJA SAMA
+   SERAGAM DENGAN MODUL ARSIP LAINNYA
+========================================= */
+
+#page-perjanjian-kerjasama .aksi-surat button,
+#page-perjanjian-kerjasama .aksi-surat .btn-danger {
+  color: #b42318 !important;
+  background: #feecec !important;
+  border: 0;
+}
+
+#page-perjanjian-kerjasama .aksi-surat button:hover,
+#page-perjanjian-kerjasama .aksi-surat .btn-danger:hover {
+  color: #b42318 !important;
+  background: #fbd5d5 !important;
+}
