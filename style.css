@@ -1869,20 +1869,28 @@ form button:hover,
 }
 
 
+
 /* =========================================
-   TOMBOL ARSIPKAN PERJANJIAN KERJA SAMA
-   SERAGAM DENGAN MODUL ARSIP LAINNYA
+   TOMBOL ARSIPKAN - PERJANJIAN KERJA SAMA
 ========================================= */
 
-#page-perjanjian-kerjasama .aksi-surat button,
-#page-perjanjian-kerjasama .aksi-surat .btn-danger {
-  color: #b42318 !important;
-  background: #feecec !important;
-  border: 0;
+#page-perjanjian-kerjasama button {
+  /* Tidak mengubah tombol lainnya */
 }
 
-#page-perjanjian-kerjasama .aksi-surat button:hover,
-#page-perjanjian-kerjasama .aksi-surat .btn-danger:hover {
+#page-perjanjian-kerjasama .btn-danger,
+#page-perjanjian-kerjasama button.btn-danger,
+#page-perjanjian-kerjasama .aksi-surat button {
+  background-color: #feecec !important;
+  background: #feecec !important;
   color: #b42318 !important;
+  border: 0 !important;
+}
+
+#page-perjanjian-kerjasama .btn-danger:hover,
+#page-perjanjian-kerjasama button.btn-danger:hover,
+#page-perjanjian-kerjasama .aksi-surat button:hover {
+  background-color: #fbd5d5 !important;
   background: #fbd5d5 !important;
+  color: #b42318 !important;
 }
