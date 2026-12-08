@@ -79,6 +79,9 @@
         <button class="nav-link" data-page="surat-keterangan">▤ Surat Keterangan</button>
         <button class="nav-link" data-page="surat-keputusan">▤ Surat Keputusan</button>
         <button class="nav-link" data-page="peraturan-organisasi">▤ Peraturan Organisasi</button>
+        <button class="nav-link" data-page="perjanjian-kerjasama">
+  ▤ Perjanjian Kerja Sama
+</button>
 
         <p class="nav-heading">PENGELOLAAN</p>
         <button class="nav-link" data-page="pengguna">♙ Manajemen Pengguna</button>
@@ -1492,6 +1495,194 @@
           Simpan Arsip PO
         </button>
       </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- HALAMAN ARSIP PERJANJIAN KERJASAMA -->
+<section id="page-perjanjian-kerjasama" class="page-section hidden">
+
+  <div class="page-header surat-keluar-header">
+    <div>
+      <h2>Arsip Perjanjian Kerja Sama</h2>
+      <p>Pengelolaan arsip perjanjian kerja sama PAFI Kabupaten Grobogan.</p>
+    </div>
+
+    <button class="btn btn-primary" id="btnTambahPKS">
+      + Tambah Arsip PKS
+    </button>
+  </div>
+
+  <div class="stats-grid surat-keluar-stats">
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Total Perjanjian Aktif</span>
+        <h3 id="jumlahPKS">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-info">
+        <span>Perjanjian Tahun Ini</span>
+        <h3 id="jumlahPKSTahun">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-header">
+      <div>
+        <h3>Daftar Perjanjian Kerja Sama</h3>
+        <p>Nomor perjanjian dicatat sesuai dokumen asli dari masing-masing pihak.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input
+        type="search"
+        id="cariPKS"
+        placeholder="Cari nomor, mitra, atau tentang kerja sama..."
+      >
+
+      <select id="filterTahunPKS">
+        <option value="">Semua Tahun</option>
+      </select>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nomor PKS PAFI</th>
+            <th>Nomor PKS Mitra</th>
+            <th>Tanggal</th>
+            <th>Mitra Kerja Sama</th>
+            <th>Tentang</th>
+            <th>Berlaku Sampai</th>
+            <th>Dokumen</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="tabelPKS">
+          <tr>
+            <td colspan="9" class="text-center">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL TAMBAH ARSIP PKS -->
+<div id="modalPKS" class="modal-surat hidden">
+  <div class="modal-surat-card modal-large">
+
+    <div class="modal-surat-header">
+      <div>
+        <h3>Tambah Arsip Perjanjian Kerja Sama</h3>
+        <p>Masukkan data sesuai dokumen perjanjian yang telah ditandatangani.</p>
+      </div>
+
+      <button type="button" class="btn-close" id="tutupModalPKS">
+        &times;
+      </button>
+    </div>
+
+    <form id="formPKS">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="pksNomorPafi">Nomor PKS PAFI *</label>
+          <input
+            type="text"
+            id="pksNomorPafi"
+            placeholder="Nomor dari pihak PAFI"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="pksNomorMitra">Nomor PKS Mitra</label>
+          <input
+            type="text"
+            id="pksNomorMitra"
+            placeholder="Nomor dari pihak mitra (jika ada)"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="pksTanggal">Tanggal Perjanjian *</label>
+          <input type="date" id="pksTanggal" required>
+        </div>
+
+        <div class="form-group">
+          <label for="pksMitra">Nama Mitra Kerja Sama *</label>
+          <input
+            type="text"
+            id="pksMitra"
+            placeholder="Nama perguruan tinggi atau instansi"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="pksMulai">Tanggal Mulai Berlaku</label>
+          <input type="date" id="pksMulai">
+        </div>
+
+        <div class="form-group">
+          <label for="pksBerakhir">Tanggal Berakhir</label>
+          <input type="date" id="pksBerakhir">
+        </div>
+
+        <div class="form-group form-full">
+          <label for="pksTentang">Tentang Kerja Sama *</label>
+          <textarea
+            id="pksTentang"
+            rows="3"
+            placeholder="Pokok atau ruang lingkup kerja sama"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="pksKeterangan">Keterangan</label>
+          <textarea
+            id="pksKeterangan"
+            rows="2"
+            placeholder="Keterangan tambahan (opsional)"
+          ></textarea>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="pksFile">Dokumen Perjanjian (PDF, maksimal 10 MB) *</label>
+          <input
+            type="file"
+            id="pksFile"
+            accept="application/pdf,.pdf"
+            required
+          >
+          <small>Unggah dokumen perjanjian yang telah ditandatangani.</small>
+        </div>
+
+      </div>
+
+      <p id="pesanFormPKS" class="message"></p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="batalPKS">
+          Batal
+        </button>
+
+        <button type="submit" class="btn btn-primary" id="btnSimpanPKS">
+          Simpan Arsip PKS
+        </button>
+      </div>
+
     </form>
   </div>
 </div>
