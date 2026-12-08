@@ -3372,7 +3372,7 @@ function tampilkanTabelPKS() {
       <td>
         <button
           type="button"
-          class="btn btn-secondary"
+          class="btn btn-danger"
           data-aksi="arsip-pks"
           data-id="${escapeHTML(item.idPKS)}">
           Arsipkan
