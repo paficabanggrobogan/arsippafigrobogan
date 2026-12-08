@@ -12,6 +12,8 @@ const loginForm = document.getElementById("loginForm");
 const loginButton = document.getElementById("loginButton");
 const loginMessage = document.getElementById("loginMessage");
 
+let penggunaAktif = null;
+
 const pageNames = {
   dashboard: "Dashboard",
   "surat-masuk": "Surat Masuk",
@@ -24,7 +26,8 @@ const pageNames = {
   "perjanjian-kerjasama": "Perjanjian Kerja Sama",
   "berita-acara": "Berita Acara",
   pengguna: "Manajemen Pengguna",
-  log: "Log Aktivitas"
+  log: "Log Aktivitas",
+  "akun-saya": "Akun Saya"
 };
 
 // =========================================
@@ -70,11 +73,29 @@ function tampilkanAplikasi(pengguna) {
 
   loginMessage.textContent = "";
 
+  penggunaAktif = pengguna;
+
+  sessionStorage.setItem(
+    "PAFI_USER",
+    JSON.stringify(pengguna)
+  );
+
+  document.getElementById("userName").textContent =
+    pengguna.nama || "Pengguna";
+
+  document.getElementById("userRole").textContent =
+    pengguna.role || "VIEWER";
+
+  terapkanHakAksesRole();
+
   bukaHalaman("dashboard");
 
-  console.log("Pengguna berhasil masuk:", pengguna.nama);
+  console.log(
+    "Pengguna berhasil masuk:",
+    pengguna.nama,
+    pengguna.role
+  );
 }
-
 function tampilkanLogin() {
   appPage.classList.add("hidden");
   loginPage.classList.remove("hidden");
@@ -155,6 +176,16 @@ loginForm.addEventListener("submit", async event => {
 
 function bukaHalaman(page) {
 
+  const role = String(
+    penggunaAktif?.role || ""
+  ).toUpperCase();
+
+  // Manajemen Pengguna hanya untuk SUPERADMIN.
+  if (page === "pengguna" && role !== "SUPERADMIN") {
+    alert("Manajemen Pengguna hanya dapat diakses SUPERADMIN.");
+    page = "dashboard";
+  }
+   
   // Sembunyikan semua halaman aplikasi
   document.querySelectorAll(".page-section").forEach(el => {
     el.classList.add("hidden");
@@ -229,6 +260,11 @@ if (page === "perjanjian-kerjasama") {
    if (page === "berita-acara") {
   muatBeritaAcara();
 }
+
+     if (page === "akun-saya") {
+    muatDaftarResetPassword();
+  }
+   
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -3963,4 +3999,281 @@ document.getElementById("tabelBA")
     if (!tombol) return;
 
     arsipkanBA(tombol.dataset.id);
+  });
+
+
+/****************************************************
+ * PENGATURAN TAMPILAN HAK AKSES ROLE
+ ****************************************************/
+
+function roleAktif() {
+  return String(
+    penggunaAktif?.role || ""
+  ).toUpperCase();
+}
+
+
+function terapkanHakAksesRole() {
+  const role = roleAktif();
+
+  // Menu Manajemen Pengguna hanya SUPERADMIN.
+  document.querySelectorAll(
+    '[data-page="pengguna"]'
+  ).forEach(el => {
+    el.classList.toggle(
+      "hidden",
+      role !== "SUPERADMIN"
+    );
+  });
+
+  // Panel reset password hanya SUPERADMIN dan ADMIN.
+  const panelReset = document.getElementById(
+    "panelResetPassword"
+  );
+
+  if (panelReset) {
+    panelReset.classList.toggle(
+      "hidden",
+      !["SUPERADMIN", "ADMIN"].includes(role)
+    );
+  }
+
+  terapkanTombolRole();
+}
+
+
+/**
+ * Sembunyikan tombol aksi berdasarkan role.
+ * Ini hanya pembatasan tampilan.
+ * Pengamanan sesungguhnya tetap di Apps Script.
+ */
+function terapkanTombolRole() {
+  const role = roleAktif();
+
+  const hanyaBaca = [
+    "PENGURUS",
+    "VIEWER"
+  ].includes(role);
+
+  const tanpaArsipkan = [
+    "SEKRETARIS",
+    "PENGURUS",
+    "VIEWER"
+  ].includes(role);
+
+  document.querySelectorAll(
+    "#appPage button, #appPage a"
+  ).forEach(el => {
+    const teks = String(
+      el.textContent || ""
+    ).trim().toLowerCase();
+
+    // Hilangkan tombol arsipkan/hapus bagi sekretaris ke bawah.
+    if (
+      tanpaArsipkan &&
+      (
+        teks.includes("arsipkan") ||
+        teks === "hapus"
+      )
+    ) {
+      el.classList.add("hidden");
+    }
+
+    // Pengurus dan Viewer tidak boleh mengubah dokumen.
+    if (
+      hanyaBaca &&
+      (
+        teks === "edit" ||
+        teks.includes("revisi pdf") ||
+        teks.includes("generate nomor") ||
+        teks.includes("tambah surat") ||
+        teks.includes("simpan surat")
+      )
+    ) {
+      el.classList.add("hidden");
+    }
+  });
+}
+
+
+// Tombol tabel dibuat secara dinamis.
+// Amati perubahan DOM agar aturan tampilan diterapkan kembali.
+const observerHakAkses = new MutationObserver(() => {
+  terapkanTombolRole();
+});
+
+observerHakAkses.observe(
+  document.getElementById("appPage"),
+  {
+    childList: true,
+    subtree: true
+  }
+);
+
+
+/****************************************************
+ * MUAT DAFTAR RESET PASSWORD
+ ****************************************************/
+
+async function muatDaftarResetPassword() {
+  const select = document.getElementById(
+    "pilihPenggunaReset"
+  );
+
+  if (!select) return;
+
+  const role = roleAktif();
+
+  if (!["SUPERADMIN", "ADMIN"].includes(role)) return;
+
+  select.innerHTML = `
+    <option value="">Memuat pengguna...</option>
+  `;
+
+  try {
+    const hasil = await panggilAPI({
+      action: "getDaftarResetPassword",
+      token: sessionStorage.getItem("PAFI_TOKEN")
+    });
+
+    if (!hasil.sukses) {
+      throw new Error(
+        hasil.pesan || "Gagal mengambil daftar pengguna."
+      );
+    }
+
+    const daftar = hasil.data || [];
+
+    select.innerHTML = `
+      <option value="">Pilih pengguna</option>
+      ${daftar.map(user => `
+        <option value="${escapeHTML(user.userId)}">
+          ${escapeHTML(user.nama)} - ${escapeHTML(user.role)}
+        </option>
+      `).join("")}
+    `;
+
+    if (!daftar.length) {
+      select.innerHTML = `
+        <option value="">Tidak ada akun yang dapat di-reset</option>
+      `;
+    }
+
+  } catch (error) {
+    select.innerHTML = `
+      <option value="">${escapeHTML(error.message)}</option>
+    `;
+  }
+}
+
+
+/****************************************************
+ * GANTI PASSWORD SENDIRI
+ ****************************************************/
+
+document.getElementById("formGantiPassword")
+  ?.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const pesan = document.getElementById(
+      "pesanGantiPassword"
+    );
+
+    const data = {
+      passwordLama: document.getElementById("passwordLama").value,
+      passwordBaru: document.getElementById("passwordBaru").value,
+      konfirmasi: document.getElementById("konfirmasiPassword").value
+    };
+
+    pesan.textContent = "Memproses perubahan password...";
+
+    try {
+      const hasil = await panggilAPI({
+        action: "gantiPasswordSendiri",
+        data: data,
+        token: sessionStorage.getItem("PAFI_TOKEN")
+      });
+
+      if (!hasil.sukses) {
+        throw new Error(
+          hasil.pesan || "Gagal mengganti password."
+        );
+      }
+
+      alert(
+        hasil.data.pesan ||
+        "Password berhasil diganti. Silakan login kembali."
+      );
+
+      sessionStorage.removeItem("PAFI_TOKEN");
+      sessionStorage.removeItem("PAFI_USER");
+
+      penggunaAktif = null;
+      tampilkanLogin();
+
+    } catch (error) {
+      pesan.textContent = error.message;
+      pesan.style.color = "#dc2626";
+    }
+  });
+
+
+/****************************************************
+ * RESET PASSWORD PENGGUNA BAWAHAN
+ ****************************************************/
+
+document.getElementById("formResetPassword")
+  ?.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const pesan = document.getElementById(
+      "pesanResetPassword"
+    );
+
+    const data = {
+      userId: document.getElementById("pilihPenggunaReset").value,
+      passwordBaru: document.getElementById("passwordResetBaru").value,
+      konfirmasi: document.getElementById("konfirmasiReset").value
+    };
+
+    if (!data.userId) {
+      pesan.textContent = "Pilih pengguna terlebih dahulu.";
+      pesan.style.color = "#dc2626";
+      return;
+    }
+
+    if (!confirm("Yakin ingin mereset password pengguna ini?")) {
+      return;
+    }
+
+    pesan.textContent = "Memproses reset password...";
+
+    try {
+      const hasil = await panggilAPI({
+        action: "resetPasswordBawahan",
+        data: data,
+        token: sessionStorage.getItem("PAFI_TOKEN")
+      });
+
+      if (!hasil.sukses) {
+        throw new Error(
+          hasil.pesan || "Reset password gagal."
+        );
+      }
+
+      pesan.textContent =
+        hasil.data.pesan || "Password berhasil di-reset.";
+
+      pesan.style.color = "#15803d";
+
+      document.getElementById("formResetPassword").reset();
+
+      await muatDaftarResetPassword();
+
+    } catch (error) {
+      pesan.textContent = error.message;
+      pesan.style.color = "#dc2626";
+    }
   });
