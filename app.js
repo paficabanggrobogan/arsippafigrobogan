@@ -210,6 +210,10 @@ function bukaHalaman(page) {
 if (page === "surat-keterangan") {
   muatSuratKeterangan();
 }
+
+if (page === "surat-keputusan") {
+  muatSuratKeputusan();
+}
    
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
@@ -2745,3 +2749,269 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("filterTahunKeterangan")
     ?.addEventListener("change", tampilkanTabelSuratKeterangan);
 });
+
+
+/* =========================================
+   MODUL FRONTEND ARSIP SURAT KEPUTUSAN
+========================================= */
+
+let daftarSK = [];
+
+async function apiSuratKeputusan(payload) {
+  return await panggilAPIAutentikasi(payload);
+}
+
+async function muatSuratKeputusan() {
+  const tbody = document.getElementById("tabelSK");
+
+  tbody.innerHTML =
+    '<tr><td colspan="8">Memuat data...</td></tr>';
+
+  try {
+    const hasil = await apiSuratKeputusan({
+      action: "getSuratKeputusan",
+      filter: {
+        keyword: document.getElementById("cariSK").value.trim(),
+        tahun: document.getElementById("filterTahunSK").value
+      }
+    });
+
+    daftarSK = Array.isArray(hasil) ? hasil : [];
+
+    isiFilterTahunSK();
+    tampilkanTabelSK();
+
+  } catch (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="8">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+  }
+}
+
+function isiFilterTahunSK() {
+  const select = document.getElementById("filterTahunSK");
+  const nilaiLama = select.value;
+
+  const tahun = [...new Set(
+    daftarSK.map(item => String(item.tahun || ""))
+      .filter(Boolean)
+  )].sort().reverse();
+
+  select.innerHTML =
+    '<option value="">Semua Tahun</option>' +
+    tahun.map(t =>
+      `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`
+    ).join("");
+
+  select.value = nilaiLama;
+}
+
+function tampilkanTabelSK() {
+  const tbody = document.getElementById("tabelSK");
+  const tahunIni = String(new Date().getFullYear());
+
+  document.getElementById("jumlahSK").textContent =
+    daftarSK.length;
+
+  document.getElementById("jumlahSKTahunIni").textContent =
+    daftarSK.filter(item => item.tahun === tahunIni).length;
+
+  if (!daftarSK.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="8" class="text-center">Belum ada arsip Surat Keputusan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = daftarSK.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeHTML(item.nomorSK)}</td>
+      <td>${escapeHTML(item.tanggalSK)}</td>
+      <td>${escapeHTML(item.penerbit)}</td>
+      <td>${escapeHTML(item.tentang)}</td>
+      <td>${escapeHTML(item.keterangan || "-")}</td>
+      <td>
+        <a href="${escapeHTML(item.linkPdf)}"
+           target="_blank" rel="noopener">
+          Lihat PDF
+        </a>
+      </td>
+      <td>
+        <div class="aksi-surat">
+          <button class="btn-danger"
+            data-aksi="arsipkan-sk"
+            data-id="${escapeHTML(item.idSK)}">
+            Arsipkan
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function bukaModalSK() {
+  document.getElementById("formSK").reset();
+  document.getElementById("pesanFormSK").textContent = "";
+  document.getElementById("skPenerbitLainnyaGroup").style.display = "none";
+  document.getElementById("skPenerbitLainnya").required = false;
+
+  document.getElementById("modalSK").classList.remove("hidden");
+}
+
+function tutupModalSK() {
+  document.getElementById("modalSK").classList.add("hidden");
+}
+
+async function simpanArsipSK(event) {
+  event.preventDefault();
+
+  const tombol = document.getElementById("btnSimpanSK");
+  const pesan = document.getElementById("pesanFormSK");
+  const file = document.getElementById("skFile").files[0];
+
+  const pilihanPenerbit =
+    document.getElementById("skPenerbit").value;
+
+  const penerbit = pilihanPenerbit === "Lainnya"
+    ? document.getElementById("skPenerbitLainnya").value.trim()
+    : pilihanPenerbit;
+
+  if (!file) {
+    pesan.textContent = "Pilih dokumen PDF SK terlebih dahulu.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (
+    !file.name.toLowerCase().endsWith(".pdf") ||
+    (file.type && file.type !== "application/pdf")
+  ) {
+    pesan.textContent = "Dokumen harus berformat PDF.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    pesan.textContent = "Ukuran PDF maksimal 10 MB.";
+    pesan.style.color = "#dc2626";
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+
+  try {
+    const base64 = await fileKeBase64(file);
+
+    const data = {
+      nomorSK: document.getElementById("skNomor").value.trim(),
+      tanggalSK: document.getElementById("skTanggal").value,
+      penerbit: penerbit,
+      tentang: document.getElementById("skTentang").value.trim(),
+      keterangan: document.getElementById("skKeterangan").value.trim(),
+      file: {
+        name: file.name,
+        mimeType: file.type || "application/pdf",
+        base64: base64
+      }
+    };
+
+    const hasil = await apiSuratKeputusan({
+      action: "saveSuratKeputusan",
+      data: data
+    });
+
+    pesan.textContent = hasil.pesan || "Arsip SK berhasil disimpan.";
+    pesan.style.color = "#15803d";
+
+    await muatSuratKeputusan();
+
+    setTimeout(tutupModalSK, 700);
+
+  } catch (error) {
+    pesan.textContent = error.message;
+    pesan.style.color = "#dc2626";
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Arsip SK";
+  }
+}
+
+async function arsipkanSK(idSK) {
+  const item = daftarSK.find(
+    x => String(x.idSK) === String(idSK)
+  );
+
+  if (!item) return;
+
+  const yakin = confirm(
+    "Arsipkan data Surat Keputusan berikut?\n\n" +
+    item.nomorSK + "\n" +
+    item.tentang +
+    "\n\nFile PDF tetap tersimpan di Google Drive."
+  );
+
+  if (!yakin) return;
+
+  try {
+    const hasil = await apiSuratKeputusan({
+      action: "deleteSuratKeputusan",
+      idSK: idSK
+    });
+
+    alert(hasil.pesan || "Arsip SK berhasil diarsipkan.");
+    await muatSuratKeputusan();
+
+  } catch (error) {
+    alert("Gagal mengarsipkan SK: " + error.message);
+  }
+}
+
+/* Event listener modul SK */
+
+document.getElementById("btnTambahSK")
+  .addEventListener("click", bukaModalSK);
+
+document.getElementById("tutupModalSK")
+  .addEventListener("click", tutupModalSK);
+
+document.getElementById("batalSK")
+  .addEventListener("click", tutupModalSK);
+
+document.getElementById("formSK")
+  .addEventListener("submit", simpanArsipSK);
+
+document.getElementById("cariSK")
+  .addEventListener("input", muatSuratKeputusan);
+
+document.getElementById("filterTahunSK")
+  .addEventListener("change", muatSuratKeputusan);
+
+document.getElementById("skPenerbit")
+  .addEventListener("change", function () {
+    const lainnya =
+      document.getElementById("skPenerbitLainnyaGroup");
+
+    const input =
+      document.getElementById("skPenerbitLainnya");
+
+    const aktif = this.value === "Lainnya";
+
+    lainnya.style.display = aktif ? "block" : "none";
+    input.required = aktif;
+
+    if (!aktif) input.value = "";
+  });
+
+document.getElementById("tabelSK")
+  .addEventListener("click", function(event) {
+    const tombol = event.target.closest(
+      '[data-aksi="arsipkan-sk"]'
+    );
+
+    if (!tombol) return;
+
+    arsipkanSK(tombol.dataset.id);
+  });
