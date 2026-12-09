@@ -4401,8 +4401,14 @@ function tampilkanDaftarPengguna() {
     const aktif = String(user.status).toUpperCase() === "AKTIF";
 
     const loginTerakhir = user.loginTerakhir
-      ? new Date(user.loginTerakhir).toLocaleString("id-ID")
-      : "Belum pernah login";
+  ? new Date(user.loginTerakhir).toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  : "Belum pernah login";
 
     const aksi = String(user.role).toUpperCase() === "SUPERADMIN"
       ? "-"
