@@ -654,7 +654,7 @@ async function detailSuratMasuk(id) {
   item.idSurat,
   item.fileId
 );
-
+    }
   } catch (error) {
     alert("Gagal membuka surat: " + error.message);
   }
