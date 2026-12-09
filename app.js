@@ -3762,24 +3762,22 @@ function tampilkanTabelBA() {
         <td>${escapeHTML(item.tempat || "-")}</td>
         <td>${escapeHTML(item.hasilKegiatan || "-")}</td>
 
-        <td>
+                <td>
           ${
-            item.linkPdf
-              ? `item.pdfFileId
-  ? `<button
-       type="button"
-       class="btn btn-secondary"
-       onclick="bukaPdfArsipTerproteksi(
-         'BERITA_ACARA',
-         '${escapeHTML(item.idBA)}',
-         '${escapeHTML(item.pdfFileId)}'
-       )">
-       Lihat PDF
-     </button>`
-  : "-"
+            (item.pdfFileId || item.fileId)
+              ? `<button
+                   type="button"
+                   class="btn btn-secondary"
+                   onclick="bukaPdfArsipTerproteksi(
+                     'BERITA_ACARA',
+                     '${escapeHTML(item.idBA)}',
+                     '${escapeHTML(item.pdfFileId || item.fileId)}'
+                   )">
+                   Lihat PDF
+                 </button>`
+              : "-"
           }
         </td>
-
         <td>${tautanFoto}</td>
 
         <td>
