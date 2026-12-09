@@ -637,13 +637,11 @@ async function detailSuratMasuk(id) {
     );
 
     if (pilihan && item.fileId) {
-      const hasil = await panggilAPIAutentikasi({
-        action: "getUrlFileSurat",
-        fileId: item.fileId
-      });
-
-      window.open(hasil.url, "_blank", "noopener");
-    }
+      await bukaPdfArsipTerproteksi(
+  "SURAT_MASUK",
+  item.idSurat,
+  item.fileId
+);
 
   } catch (error) {
     alert("Gagal membuka surat: " + error.message);
