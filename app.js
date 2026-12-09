@@ -174,8 +174,8 @@ loginForm.addEventListener("submit", async event => {
 // =========================================
 
 
+
 function bukaHalaman(page) {
- 
   const role = String(
     penggunaAktif?.role || ""
   ).toUpperCase();
@@ -185,13 +185,13 @@ function bukaHalaman(page) {
     alert("Manajemen Pengguna hanya dapat diakses SUPERADMIN.");
     page = "dashboard";
   }
-   
-  // Sembunyikan semua halaman aplikasi
+
+  // Sembunyikan seluruh halaman.
   document.querySelectorAll(".page-section").forEach(el => {
     el.classList.add("hidden");
   });
 
-  // Tentukan halaman yang ditampilkan
+  // Tampilkan halaman yang dipilih.
   const halaman = document.getElementById("page-" + page);
   const generic = document.getElementById("page-generic");
 
@@ -201,18 +201,17 @@ function bukaHalaman(page) {
     generic?.classList.remove("hidden");
   }
 
-  // Perbarui judul bagian atas
+  // Judul halaman.
   const judul = pageNames[page] || "Modul Arsip";
   document.getElementById("pageTitle").textContent = judul;
 
-  // Perbarui judul halaman generic
   if (!halaman) {
     document.getElementById("genericTitle").textContent = judul;
     document.getElementById("genericDescription").textContent =
       "Halaman pengelolaan " + judul + " PAFI Grobogan.";
   }
 
-  // Tandai menu yang sedang aktif
+  // Menu aktif.
   document.querySelectorAll(".nav-link").forEach(link => {
     link.classList.toggle(
       "active",
@@ -220,56 +219,24 @@ function bukaHalaman(page) {
     );
   });
 
-  // Muat data sesuai halaman
-  if (page === "dashboard") {
-    muatDashboard();
+  // Muat data sesuai halaman.
+  if (page === "dashboard") muatDashboard();
+  if (page === "surat-masuk") muatSuratMasuk();
+  if (page === "surat-keluar") muatSuratKeluar();
+  if (page === "surat-mandat") muatSuratMandat();
+  if (page === "surat-tugas") muatSuratTugas();
+  if (page === "surat-keterangan") muatSuratKeterangan();
+  if (page === "surat-keputusan") muatSuratKeputusan();
+  if (page === "peraturan-organisasi") muatPeraturanOrganisasi();
+  if (page === "perjanjian-kerjasama") muatPKS();
+  if (page === "berita-acara") muatBeritaAcara();
+  if (page === "akun-saya") muatDaftarResetPassword();
+
+  if (page === "pengguna") {
+    muatDaftarPengguna();
   }
 
-  if (page === "surat-masuk") {
-    muatSuratMasuk();
-  }
-
-  if (page === "surat-keluar") {
-    muatSuratKeluar();
-  }
-
-   if (page === "surat-mandat") {
-  muatSuratMandat();
-}
-
-   if (page === "surat-tugas") {
-  muatSuratTugas();
-}
-
-if (page === "surat-keterangan") {
-  muatSuratKeterangan();
-}
-
-if (page === "surat-keputusan") {
-  muatSuratKeputusan();
-}
-
-if (page === "peraturan-organisasi") {
-  muatPeraturanOrganisasi();
-}
-
-if (page === "perjanjian-kerjasama") {
-  muatPKS();
-}
-
-   if (page === "berita-acara") {
-  muatBeritaAcara();
-}
-
-     if (page === "akun-saya") {
-    muatDaftarResetPassword();
-  }
-
-   if (page === "pengguna") {
-  muatDaftarPengguna();
-}
-   
-  // Tutup sidebar pada tampilan HP
+  // Tutup sidebar pada tampilan HP.
   document.getElementById("sidebar")?.classList.remove("open");
 }
 
