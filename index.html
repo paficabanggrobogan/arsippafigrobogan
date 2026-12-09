@@ -2052,6 +2052,106 @@
 
 </div>
 
+        
+<!-- =====================================
+     HALAMAN MANAJEMEN PENGGUNA
+===================================== -->
+
+<div id="page-pengguna" class="page-section hidden">
+
+  <div class="welcome">
+    <div>
+      <h1>Manajemen Pengguna</h1>
+      <p>Pengelolaan akun pengguna Arsip Digital PAFI Grobogan.</p>
+    </div>
+  </div>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Tambah Pengguna Baru</h2>
+        <p>SUPERADMIN dapat membuat akun untuk pengurus dan petugas di bawahnya.</p>
+      </div>
+    </div>
+
+    <form id="formTambahPengguna" class="form-grid-surat">
+
+      <div>
+        <label>Nama Lengkap</label>
+        <input id="userNamaBaru" type="text" required>
+      </div>
+
+      <div>
+        <label>Email Login</label>
+        <input id="userEmailBaru" type="email" required>
+      </div>
+
+      <div>
+        <label>Password Awal</label>
+        <input id="userPasswordBaru" type="password"
+          minlength="12" required autocomplete="new-password">
+        <small>Minimal 12 karakter.</small>
+      </div>
+
+      <div>
+        <label>Role Pengguna</label>
+        <select id="userRoleBaru" required>
+          <option value="">Pilih Role</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="SEKRETARIS">SEKRETARIS</option>
+          <option value="PENGURUS">PENGURUS</option>
+          <option value="VIEWER">VIEWER</option>
+        </select>
+      </div>
+
+      <div class="form-full">
+        <button type="submit" class="btn-primary"
+          id="btnBuatPengguna">
+          Buat Akun Pengguna
+        </button>
+      </div>
+
+      <p id="pesanTambahPengguna" class="message"></p>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Daftar Pengguna</h2>
+        <p>Daftar akun dan status pengguna aplikasi.</p>
+      </div>
+
+      <button type="button" class="btn-primary"
+        id="btnRefreshPengguna">
+        Perbarui Data
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Login Terakhir</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPengguna">
+          <tr>
+            <td colspan="7">Memuat data pengguna...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+</div>
+
         <div id="page-generic" class="page-section hidden">
           <article class="panel">
             <div class="panel-heading">
