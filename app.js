@@ -176,6 +176,14 @@ loginForm.addEventListener("submit", async event => {
 
 function bukaHalaman(page) {
 
+   if (
+  page === "pengguna" &&
+  String(penggunaAktif?.role || "").toUpperCase() !== "SUPERADMIN"
+) {
+  alert("Halaman Manajemen Pengguna hanya untuk SUPERADMIN.");
+  page = "dashboard";
+}
+   
   const role = String(
     penggunaAktif?.role || ""
   ).toUpperCase();
@@ -264,6 +272,10 @@ if (page === "perjanjian-kerjasama") {
      if (page === "akun-saya") {
     muatDaftarResetPassword();
   }
+
+   if (page === "pengguna") {
+  muatDaftarPengguna();
+}
    
   // Tutup sidebar pada tampilan HP
   document.getElementById("sidebar")?.classList.remove("open");
@@ -4329,3 +4341,203 @@ async function bukaPdfArsipTerproteksi(modul, idSurat, fileId) {
     alert("PDF tidak dapat dibuka: " + error.message);
   }
 }
+
+
+/****************************************************
+ * FRONTEND MANAJEMEN PENGGUNA
+ ****************************************************/
+
+let daftarPenggunaPAFI = [];
+
+
+function pastikanSuperadmin() {
+  const role = String(
+    penggunaAktif?.role || ""
+  ).toUpperCase();
+
+  if (role !== "SUPERADMIN") {
+    throw new Error("Akses hanya untuk SUPERADMIN.");
+  }
+}
+
+
+/**
+ * Memuat daftar akun.
+ */
+async function muatDaftarPengguna() {
+  const tbody = document.getElementById("tabelPengguna");
+  if (!tbody) return;
+
+  try {
+    pastikanSuperadmin();
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7">Memuat daftar pengguna...</td>
+      </tr>
+    `;
+
+    const hasil = await panggilAPIAutentikasi({
+      action: "getDaftarPengguna"
+    });
+
+    daftarPenggunaPAFI = Array.isArray(hasil) ? hasil : [];
+
+    tampilkanDaftarPengguna();
+
+  } catch (error) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7">${escapeHTML(error.message)}</td>
+      </tr>
+    `;
+  }
+}
+
+
+/**
+ * Menampilkan tabel pengguna.
+ */
+function tampilkanDaftarPengguna() {
+  const tbody = document.getElementById("tabelPengguna");
+  if (!tbody) return;
+
+  if (!daftarPenggunaPAFI.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7">Belum ada pengguna terdaftar.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = daftarPenggunaPAFI.map((user, index) => {
+    const aktif = String(user.status).toUpperCase() === "AKTIF";
+
+    const loginTerakhir = user.loginTerakhir
+      ? new Date(user.loginTerakhir).toLocaleString("id-ID")
+      : "Belum pernah login";
+
+    const aksi = String(user.role).toUpperCase() === "SUPERADMIN"
+      ? "-"
+      : `
+        <button type="button"
+          class="btn btn-sm ${aktif ? "btn-danger" : "btn-primary"}"
+          onclick="ubahStatusAkunPAFI(
+            '${escapeHTML(user.userId)}',
+            '${aktif ? "NONAKTIF" : "AKTIF"}'
+          )">
+          ${aktif ? "Nonaktifkan" : "Aktifkan"}
+        </button>
+      `;
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHTML(user.nama)}</td>
+        <td>${escapeHTML(user.email)}</td>
+        <td>${escapeHTML(user.role)}</td>
+        <td>
+          <span class="status-surat">
+            ${escapeHTML(user.status)}
+          </span>
+        </td>
+        <td>${escapeHTML(loginTerakhir)}</td>
+        <td>${aksi}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+
+/**
+ * Membuat akun pengguna.
+ */
+document.getElementById("formTambahPengguna")
+  ?.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const tombol = document.getElementById("btnBuatPengguna");
+    const pesan = document.getElementById("pesanTambahPengguna");
+
+    try {
+      pastikanSuperadmin();
+
+      const data = {
+        nama: document.getElementById("userNamaBaru").value.trim(),
+        email: document.getElementById("userEmailBaru").value.trim(),
+        password: document.getElementById("userPasswordBaru").value,
+        role: document.getElementById("userRoleBaru").value
+      };
+
+      if (data.password.length < 12) {
+        throw new Error("Password minimal 12 karakter.");
+      }
+
+      tombol.disabled = true;
+      tombol.textContent = "Membuat akun...";
+
+      const hasil = await panggilAPIAutentikasi({
+        action: "buatPengguna",
+        data: data
+      });
+
+      if (!hasil.berhasil) {
+        throw new Error(hasil.pesan || "Gagal membuat pengguna.");
+      }
+
+      pesan.textContent =
+        hasil.pesan || "Akun berhasil dibuat.";
+
+      pesan.style.color = "#15803d";
+
+      document.getElementById("formTambahPengguna").reset();
+
+      await muatDaftarPengguna();
+
+    } catch (error) {
+      pesan.textContent = error.message;
+      pesan.style.color = "#dc2626";
+
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = "Buat Akun Pengguna";
+    }
+  });
+
+
+/**
+ * Mengaktifkan atau menonaktifkan akun.
+ */
+async function ubahStatusAkunPAFI(userId, status) {
+  try {
+    pastikanSuperadmin();
+
+    const yakin = confirm(
+      "Yakin ingin mengubah status akun menjadi " + status + "?"
+    );
+
+    if (!yakin) return;
+
+    const hasil = await panggilAPIAutentikasi({
+      action: "ubahStatusPengguna",
+      data: {
+        userId: userId,
+        status: status
+      }
+    });
+
+    alert(hasil.pesan || "Status akun berhasil diperbarui.");
+
+    await muatDaftarPengguna();
+
+  } catch (error) {
+    alert("Gagal mengubah status akun: " + error.message);
+  }
+}
+
+
+// Event tombol perbarui daftar pengguna.
+document.getElementById("btnRefreshPengguna")
+  ?.addEventListener("click", muatDaftarPengguna);
