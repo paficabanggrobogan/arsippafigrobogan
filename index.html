@@ -2128,26 +2128,30 @@
       </button>
     </div>
 
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Nama</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Login Terakhir</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tabelPengguna">
-          <tr>
-            <td colspan="7">Memuat data pengguna...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    
+<div class="table-pengguna-wrapper">
+  <table class="table-pengguna">
+    <thead>
+      <tr>
+        <th class="kolom-no">No.</th>
+        <th>Nama Lengkap</th>
+        <th>Email Login</th>
+        <th>Role</th>
+        <th>Status Akun</th>
+        <th>Login Terakhir</th>
+        <th class="kolom-aksi">Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabelPengguna">
+      <tr>
+        <td colspan="7" class="empty-cell">
+          Memuat data pengguna...
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
   </article>
 
 </div>
