@@ -175,15 +175,7 @@ loginForm.addEventListener("submit", async event => {
 
 
 function bukaHalaman(page) {
-
-   if (
-  page === "pengguna" &&
-  String(penggunaAktif?.role || "").toUpperCase() !== "SUPERADMIN"
-) {
-  alert("Halaman Manajemen Pengguna hanya untuk SUPERADMIN.");
-  page = "dashboard";
-}
-   
+ 
   const role = String(
     penggunaAktif?.role || ""
   ).toUpperCase();
