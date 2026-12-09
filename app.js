@@ -3370,7 +3370,8 @@ async function muatPKS() {
       escapeHTML(error.message) +
       '</td></tr>';
   }
-
+}
+   
 function isiFilterTahunPKS() {
   const select = document.getElementById("filterTahunPKS");
   const nilaiLama = select.value;
