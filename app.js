@@ -2880,10 +2880,16 @@ function tampilkanTabelSK() {
       <td>${escapeHTML(item.tentang)}</td>
       <td>${escapeHTML(item.keterangan || "-")}</td>
       <td>
-        <a href="${escapeHTML(item.linkPdf)}"
-           target="_blank" rel="noopener">
-          Lihat PDF
-        </a>
+        <button
+  type="button"
+  class="btn btn-secondary"
+  onclick="bukaPdfArsipTerproteksi(
+    'SURAT_KEPUTUSAN',
+    '${escapeHTML(item.idSK)}',
+    '${escapeHTML(item.fileId)}'
+  )">
+  Lihat PDF
+</button>
       </td>
       <td>
         <div class="aksi-surat">
@@ -3145,8 +3151,16 @@ function tampilkanTabelPO() {
       <td>${escapeHTML(item.tentang)}</td>
       <td>${escapeHTML(item.keterangan || "-")}</td>
       <td>
-        <a href="${escapeHTML(item.linkPdf)}"
-           target="_blank" rel="noopener">Lihat PDF</a>
+        <button
+  type="button"
+  class="btn btn-secondary"
+  onclick="bukaPdfArsipTerproteksi(
+    'PERATURAN_ORGANISASI',
+    '${escapeHTML(item.idPO)}',
+    '${escapeHTML(item.fileId)}'
+  )">
+  Lihat PDF
+</button>
       </td>
       <td>
         <div class="aksi-surat">
@@ -3402,10 +3416,16 @@ function tampilkanTabelPKS() {
       <td>${escapeHTML(item.tentang || "-")}</td>
       <td>${formatTanggalPKS(item.tanggalBerakhir)}</td>
       <td>
-        <a href="${escapeHTML(item.linkPdf || "#")}"
-           target="_blank" rel="noopener">
-          Lihat PDF
-        </a>
+        <button
+  type="button"
+  class="btn btn-secondary"
+  onclick="bukaPdfArsipTerproteksi(
+    'PERJANJIAN_KERJASAMA',
+    '${escapeHTML(item.idPKS)}',
+    '${escapeHTML(item.fileId)}'
+  )">
+  Lihat PDF
+</button>
       </td>
       <td>
         <button
@@ -3746,9 +3766,18 @@ function tampilkanTabelBA() {
         <td>
           ${
             item.linkPdf
-              ? `<a href="${escapeHTML(item.linkPdf)}"
-                   target="_blank" rel="noopener">Lihat PDF</a>`
-              : "-"
+              ? `item.pdfFileId
+  ? `<button
+       type="button"
+       class="btn btn-secondary"
+       onclick="bukaPdfArsipTerproteksi(
+         'BERITA_ACARA',
+         '${escapeHTML(item.idBA)}',
+         '${escapeHTML(item.pdfFileId)}'
+       )">
+       Lihat PDF
+     </button>`
+  : "-"
           }
         </td>
 
