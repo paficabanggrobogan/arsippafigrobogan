@@ -4277,3 +4277,57 @@ document.getElementById("formResetPassword")
       pesan.style.color = "#dc2626";
     }
   });
+
+
+/****************************************************
+ * PEMBUKA PDF DENGAN VALIDASI BACKEND
+ ****************************************************/
+
+async function bukaPdfArsipTerproteksi(modul, idSurat, fileId) {
+  // Buka jendela saat masih berada dalam interaksi pengguna
+  // agar tidak mudah diblokir popup blocker.
+  const jendela = window.open("about:blank", "_blank");
+
+  try {
+    const hasil = await panggilAPIAutentikasi({
+      action: "getPdfArsipTerproteksi",
+      modul: modul,
+      idSurat: idSurat,
+      fileId: fileId
+    });
+
+    if (!hasil || !hasil.base64) {
+      throw new Error("Data PDF tidak diterima dari server.");
+    }
+
+    const karakter = atob(hasil.base64);
+    const bytes = new Uint8Array(karakter.length);
+
+    for (let i = 0; i < karakter.length; i++) {
+      bytes[i] = karakter.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    if (jendela) {
+      jendela.location.href = url;
+    } else {
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.click();
+    }
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+  } catch (error) {
+    if (jendela) jendela.close();
+
+    alert("PDF tidak dapat dibuka: " + error.message);
+  }
+}
